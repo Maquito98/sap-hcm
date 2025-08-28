@@ -1,0 +1,4216 @@
+*&---------------------------------------------------------------------*
+*& Report  ZRPA9PR0006
+*&
+*&---------------------------------------------------------------------*
+*&
+*&
+*&---------------------------------------------------------------------*
+
+REPORT  zrpa9pr0006 LINE-SIZE 084 NO STANDARD PAGE HEADING LINE-COUNT 000(001).
+
+*REPORT z9hr_list_pernr
+*   LINE-SIZE 084 NO STANDARD PAGE HEADING LINE-COUNT 000(001).
+
+INCLUDE <symbol>.
+INCLUDE <icon>.
+SELECTION-SCREEN: BEGIN OF BLOCK prog
+                           WITH FRAME TITLE text-f58.
+
+DATA %count-p0000(4) TYPE x.
+DATA %linr-p0000(2).
+DATA %line-p0000(10).
+DATA %count-p0185(4) TYPE x.
+DATA %linr-p0185(2).
+DATA %line-p0185(10).
+DATA %count-p0001(4) TYPE x.
+DATA %linr-p0001(2).
+DATA %line-p0001(10).
+
+TABLES: z9cdv,
+        pb0185,
+        pa0019,
+        pa0053,
+        pa0009,
+        pa0041,
+        bnka.
+RANGES: rtmart FOR pa0019-tmart.
+
+* **************************************************************
+* basis: declaration of add. tables, fields, structures, etc.
+* **************************************************************
+
+DATA banco LIKE pa0009-bankl.
+DATA bankn LIKE pa0009-bankn.
+DATA fching LIKE pa0041-dat01.
+DATA fch_garantia TYPE d .
+DATA fin_contra LIKE pa0019-termn.
+DATA nombank LIKE bnka-banka.
+DATA syhr_a_p0000_af_countfld LIKE pnnnn_af-countfld.
+DATA syhr_a_p0000_af_firedate LIKE p0000_af-firedate.
+DATA syhr_a_p0000_af_hiredate LIKE p0000_af-hiredate.
+DATA syhr_a_p0000_af_idnozero LIKE pnnnn_af-idnozero.
+DATA syhr_a_p0000_af_nodys LIKE p0000_af-nodys.
+DATA syhr_a_p0000_af_nomns LIKE p0000_af-nomns.
+DATA syhr_a_p0000_af_noyrs LIKE p0000_af-noyrs.
+DATA syhr_a_p0000_af_recruit LIKE p0000_af-recruit.
+DATA syhr_a_p0000_af_tecat LIKE p0000_af-tecat.
+DATA syhr_a_p0000_af_termination LIKE p0000_af-termination.
+DATA text_p0000_massg LIKE t530t-mgtxt.
+DATA text_p0000_massn LIKE t529t-mntxt.
+DATA text_p0000_pernr LIKE pa0001-ename.
+DATA text_p0000_stat2 LIKE t529u-text1.
+DATA syhr_a_p0001_af_bmark LIKE p0001_af-bmark.
+DATA syhr_a_p0001_af_cc_respn LIKE p0001_af-cc_respn.
+DATA syhr_a_p0001_af_countfld LIKE pnnnn_af-countfld.
+DATA syhr_a_p0001_af_evgrd LIKE p0001_af-evgrd.
+DATA syhr_a_p0001_af_evpts LIKE p0001_af-evpts.
+DATA syhr_a_p0001_af_evsub LIKE p0001_af-evsub.
+DATA syhr_a_p0001_af_idnozero LIKE pnnnn_af-idnozero.
+DATA syhr_a_p0001_af_jcode LIKE p0001_af-jcode.
+DATA syhr_a_p0001_af_mabas LIKE p0001_af-mabas.
+DATA syhr_a_p0001_af_mab_fr LIKE p0001_af-mab_fr.
+DATA syhr_a_p0001_af_mab_ws LIKE p0001_af-mab_ws.
+DATA syhr_a_p0001_af_managern LIKE p0001_af-managern.
+DATA syhr_a_p0001_af_occat LIKE p0001_af-occat.
+DATA syhr_a_p0001_af_occtm LIKE p0001_af-occtm.
+DATA syhr_a_p0001_af_occtm_ym LIKE p0001_af-occtm_ym.
+DATA syhr_a_p0001_af_omngr_na LIKE p0001_af-omngr_na.
+DATA syhr_a_p0001_af_omngr_nr LIKE p0001_af-omngr_nr.
+DATA syhr_a_p0001_af_pl_build LIKE p0001_af-pl_build.
+DATA syhr_a_p0001_af_pl_city LIKE p0001_af-pl_city.
+DATA syhr_a_p0001_af_pl_ctry LIKE p0001_af-pl_ctry.
+DATA syhr_a_p0001_af_pl_pstlz LIKE p0001_af-pl_pstlz.
+DATA syhr_a_p0001_af_soccd LIKE p0001_af-soccd.
+DATA syhr_a_p0001_af_svsub LIKE p0001_af-svsub.
+DATA text_p0001_abkrs LIKE t549t-atext.
+DATA text_p0001_ansvh LIKE t542t-atx.
+DATA text_p0001_btrtl LIKE t001p-btext.
+DATA text_p0001_bukrs LIKE hrca_company-comp_name.
+DATA text_p0001_gsber LIKE tgsbt-gtext.
+DATA text_p0001_kostl LIKE hrca_costc-name.
+DATA text_p0001_orgeh LIKE p1000-stext.
+DATA text_p0001_persg LIKE t501t-ptext.
+DATA text_p0001_persk LIKE t503t-ptext.
+DATA text_p0001_plans LIKE p1000-stext.
+DATA text_p0001_sachp LIKE t526-sachn.
+DATA text_p0001_vdsk1 LIKE t527o-text2.
+DATA text_p0001_werks LIKE t500p-name1.
+DATA zzayv_text(015) TYPE c .
+DATA syhr_a_p0041_af_countfld LIKE pnnnn_af-countfld.
+DATA syhr_a_p0041_af_idnozero LIKE pnnnn_af-idnozero.
+DATA text_p0041_dar01 LIKE t548t-dtext.
+DATA candi LIKE pb0185-pernr.
+DATA syhr_a_p0185_af_countfld LIKE pnnnn_af-countfld.
+DATA syhr_a_p0185_af_idnozero LIKE pnnnn_af-idnozero.
+* ********************************************** basis ... end *
+
+* **************************************************************
+* **************************************************************
+TABLES: pernr.
+* **************************************************************
+* **************************************************************
+
+* PNP dependent declarations
+
+* how to select related objects (validity of relation and inftys)
+pnp_sel_plan_time = ' '.
+
+* constants for low_date and high_date
+CONSTANTS: syhr_c_low_date TYPE d VALUE '18000101',
+           syhr_c_high_date TYPE d VALUE '99991231'.
+
+
+* constants
+CONSTANTS: syhr_c_tclas_a TYPE tclas VALUE 'A',
+           syhr_c_tclas_b TYPE tclas VALUE 'B',
+           syhr_c_tclas_ TYPE tclas VALUE space.
+
+
+* table type for IT 0000
+TYPES: syhr_t_s_it_0000 TYPE p0000.
+
+TYPES: syhr_t_t_it_0000
+         TYPE STANDARD TABLE OF syhr_t_s_it_0000.
+
+
+* table type for IT 0001
+TYPES: syhr_t_s_it_0001 LIKE p0001.
+
+TYPES: syhr_t_t_it_0001
+         TYPE STANDARD TABLE OF syhr_t_s_it_0001.
+
+
+* date
+TYPES: syhr_t_s_date TYPE d.
+
+TYPES: syhr_t_t_date TYPE STANDARD TABLE OF syhr_t_s_date.
+
+
+* split intervals
+TYPES: BEGIN OF syhr_t_s_split,
+         begda TYPE syhr_t_s_date,
+         endda TYPE syhr_t_s_date,
+       END OF syhr_t_s_split.
+
+TYPES: syhr_t_t_split TYPE STANDARD TABLE OF syhr_t_s_split.
+
+
+* split intervals for deleted unnecessary languages
+TYPES: BEGIN OF syhr_t_s_langu_reduced_split,
+         istat TYPE istat_d,
+         begda TYPE begdatum,
+         endda TYPE enddatum,
+       END OF syhr_t_s_langu_reduced_split.
+
+TYPES: syhr_t_t_langu_reduced_split
+         TYPE STANDARD TABLE OF syhr_t_s_langu_reduced_split.
+
+* language vector (from T778L)
+TYPES: syhr_t_t_language TYPE STANDARD TABLE OF langu.
+
+
+DATA: syhr_x_it_0000 TYPE syhr_t_t_it_0000,
+      syhr_x_it_0000_wa TYPE syhr_t_s_it_0000,
+      syhr_x_it_0001 TYPE syhr_t_t_it_0001,
+      syhr_x_it_0001_wa TYPE syhr_t_s_it_0001,
+      syhr_x_molga TYPE molga,
+      syhr_dummy_molga TYPE molga,
+      syhr_x_land1 TYPE land1,
+      syhr_dummy_land1 TYPE land1,
+      syhr_x_currency_t500c TYPE waers,
+      syhr_x_currency_t001 TYPE waers,
+      syhr_infty_begda TYPE d,
+      syhr_infty_endda TYPE d,
+      syhr_tmp_begda TYPE d,
+      syhr_found TYPE flag_x,
+      syhr_tclas TYPE tclas,
+      syhr_evaluation_begda TYPE d,
+      syhr_evaluation_endda TYPE d,
+      syhr_object TYPE hrobject,
+      syhr_add_fields TYPE STANDARD TABLE OF rhtext_field,
+      syhr_add_fields_wa TYPE rhtext_field,
+      syhr_dominant_begdas TYPE syhr_t_t_date,
+      syhr_dominant_enddas TYPE syhr_t_t_date,
+      syhr_lines_num TYPE i,
+      syhr_lowest_sensitive_begda TYPE d,
+      syhr_highest_sensitive_endda TYPE d,
+      syhr_lowest_sensitive_endda TYPE d,
+      syhr_highest_sensitive_begda TYPE d,
+      syhr_time_sensitive_dat_exists TYPE flag_x,
+      syhr_time_indep_dat_exists TYPE flag_x,
+      syhr_lowest_dominant_begda TYPE d,
+      syhr_highest_dominant_endda TYPE d,
+      syhr_all_splits_dominant TYPE flag_x,
+      syhr_splits TYPE syhr_t_t_split,
+      syhr_splits_wa TYPE syhr_t_s_split,
+      syhr_repfield_processed TYPE flag_x,
+      syhr_finished TYPE flag_x,
+      syhr_pnnnn_taf_vals TYPE pnnnn_af,
+      syhr_pnnnn_af_vals TYPE pnnnn_af,
+      syhr_t500c_itab TYPE STANDARD TABLE OF t500c,
+      syhr_t500c_itab_wa TYPE t500c,
+      syhr_langu_reduced_splits TYPE syhr_t_t_langu_reduced_split,
+      syhr_langu_reduced_splits_wa TYPE syhr_t_s_langu_reduced_split,
+      syhr_languages TYPE syhr_t_t_language,
+      syhr_language TYPE langu,
+      syhr_redundant_langus_deleted TYPE flag_x,
+      syhr_dummy_seqen LIKE t778l-seqen.
+
+
+
+
+* declarations for reading texts
+TYPE-POOLS: txid. "text identifier
+
+DATA: syhr_txid_special_paras TYPE tfieldval,
+      syhr_txid_special_paras_wa TYPE sfieldval,
+      syhr_txid_results TYPE txid_t_text_identifier_result,
+      syhr_txid_fieldnames TYPE ttfieldname,
+      syhr_text_identifier_obj TYPE REF TO cl_hr_text_identifier.
+
+FIELD-SYMBOLS: <syhr_txid_results_wa>
+                  TYPE txid_s_text_identifier_result.
+
+* declarations for extended pernr selection
+DATA: syhr_ext_pernr_sel_conds TYPE hrtablecondition_t,
+      syhr_ext_pernr_sel_conds_wa TYPE hrtablecondition.
+
+* **************************************************************
+* macro definitions
+* **************************************************************
+DATA: syhr_original_string(1024) TYPE c.
+
+* translate range of select option to upper case
+DEFINE syhr_trans_selop_to_upper_case. "&1 - select-option
+  loop at &1.
+    translate &1-low to upper case.
+    translate &1-high to upper case.
+    modify &1.
+  endloop.
+END-OF-DEFINITION.
+
+* translate string to upper case (save it for restoring later on)
+DEFINE syhr_translate_to_upper_case. "&1 - string
+  syhr_original_string = &1.
+  translate &1 to upper case.
+END-OF-DEFINITION.
+
+* restore string (that was translated to upper case before)
+DEFINE syhr_restore_from_upper_case. "&1 - string
+  &1 = syhr_original_string.
+END-OF-DEFINITION.
+
+
+* **************************************************************
+* INFOTYPE-statements
+* **************************************************************
+INFOTYPES: 0000 NAME p0000.
+INFOTYPES: 0185 NAME p0185.
+INFOTYPES: 0001 NAME p0001.
+* **************************************************************
+* P0000 - segment declaration
+* **************************************************************
+* P0000 - internal processing table
+TYPES: BEGIN OF syhr_t_s_p0000_itab,
+         begda TYPE d,
+         endda TYPE d,
+         object TYPE hrobject,
+         currency_t500c TYPE waers,
+         currency_t001 TYPE waers,
+         p0000 LIKE LINE OF p0000,
+         text_p0000_massn LIKE t529t-mntxt,
+         text_p0000_massg LIKE t530t-mgtxt,
+         text_p0000_stat2 LIKE t529u-text1,
+       END OF syhr_t_s_p0000_itab.
+
+TYPES: syhr_t_t_p0000_itab
+         TYPE STANDARD TABLE OF syhr_t_s_p0000_itab.
+
+* P0000 - common declarations
+DATA: syhr_p0000_ul_itab LIKE STANDARD TABLE OF p0000,
+      syhr_p0000_itab_wa TYPE syhr_t_s_p0000_itab,
+      syhr_p0000_itab TYPE syhr_t_t_p0000_itab,
+      syhr_p0000_proc_wa TYPE syhr_t_s_p0000_itab,
+      syhr_p0000_proc TYPE syhr_t_t_p0000_itab,
+      syhr_p0000_wa LIKE LINE OF p0000,
+      syhr_p0000_is_wa TYPE p0000,
+      syhr_p0000_is TYPE STANDARD TABLE OF p0000,
+      syhr_p0000_no_data TYPE flag_x,
+      syhr_p0000_index LIKE sy-index.
+
+FIELD-SYMBOLS: <syhr_p0000_wa> LIKE LINE OF p0000,
+               <syhr_p0000_proc_wa> TYPE syhr_t_s_p0000_itab.
+
+* **************************************************************
+* P0185 - segment declaration
+* **************************************************************
+* P0185 - internal processing table
+TYPES: BEGIN OF syhr_t_s_p0185_itab,
+         begda TYPE d,
+         endda TYPE d,
+         object TYPE hrobject,
+         currency_t500c TYPE waers,
+         currency_t001 TYPE waers,
+         p0185 LIKE LINE OF p0185,
+       END OF syhr_t_s_p0185_itab.
+
+TYPES: syhr_t_t_p0185_itab
+         TYPE STANDARD TABLE OF syhr_t_s_p0185_itab.
+
+* P0185 - common declarations
+DATA: syhr_p0185_ul_itab LIKE STANDARD TABLE OF p0185,
+      syhr_p0185_itab_wa TYPE syhr_t_s_p0185_itab,
+      syhr_p0185_itab TYPE syhr_t_t_p0185_itab,
+      syhr_p0185_proc_wa TYPE syhr_t_s_p0185_itab,
+      syhr_p0185_proc TYPE syhr_t_t_p0185_itab,
+      syhr_p0185_wa LIKE LINE OF p0185,
+      syhr_p0185_is_wa TYPE p0185,
+      syhr_p0185_is TYPE STANDARD TABLE OF p0185,
+      syhr_p0185_no_data TYPE flag_x,
+      syhr_p0185_index LIKE sy-index.
+
+FIELD-SYMBOLS: <syhr_p0185_wa> LIKE LINE OF p0185,
+               <syhr_p0185_proc_wa> TYPE syhr_t_s_p0185_itab.
+
+* **************************************************************
+* P0001 - segment declaration
+* **************************************************************
+* P0001 - internal processing table
+TYPES: BEGIN OF syhr_t_s_p0001_itab,
+         begda TYPE d,
+         endda TYPE d,
+         object TYPE hrobject,
+         currency_t500c TYPE waers,
+         currency_t001 TYPE waers,
+         p0001 LIKE LINE OF p0001,
+         text_p0001_bukrs LIKE hrca_company-comp_name,
+         text_p0001_werks LIKE t500p-name1,
+         text_p0001_btrtl LIKE t001p-btext,
+         text_p0001_persg LIKE t501t-ptext,
+         text_p0001_persk LIKE t503t-ptext,
+         text_p0001_vdsk1 LIKE t527o-text2,
+         text_p0001_gsber LIKE tgsbt-gtext,
+         text_p0001_abkrs LIKE t549t-atext,
+         text_p0001_ansvh LIKE t542t-atx,
+         text_p0001_orgeh LIKE p1000-stext,
+         text_p0001_plans LIKE p1000-stext,
+       END OF syhr_t_s_p0001_itab.
+
+TYPES: syhr_t_t_p0001_itab
+         TYPE STANDARD TABLE OF syhr_t_s_p0001_itab.
+
+* P0001 - common declarations
+DATA: syhr_p0001_ul_itab LIKE STANDARD TABLE OF p0001,
+      syhr_p0001_itab_wa TYPE syhr_t_s_p0001_itab,
+      syhr_p0001_itab TYPE syhr_t_t_p0001_itab,
+      syhr_p0001_proc_wa TYPE syhr_t_s_p0001_itab,
+      syhr_p0001_proc TYPE syhr_t_t_p0001_itab,
+      syhr_p0001_wa LIKE LINE OF p0001,
+      syhr_p0001_is_wa TYPE p0001,
+      syhr_p0001_is TYPE STANDARD TABLE OF p0001,
+      syhr_p0001_no_data TYPE flag_x,
+      syhr_p0001_index LIKE sy-index.
+
+FIELD-SYMBOLS: <syhr_p0001_wa> LIKE LINE OF p0001,
+               <syhr_p0001_proc_wa> TYPE syhr_t_s_p0001_itab.
+
+* **************************************************************
+* stuctures for HR additional fields
+* **************************************************************
+
+* linegroup BL00 - internal processing table
+TYPES: BEGIN OF syhr_t_s_lg_bl00,
+         p0000_pernr LIKE p0000-pernr,
+         p0185_icnum LIKE p0185-icnum,
+         p0001_ename LIKE p0001-ename,
+         p0000_massn LIKE p0000-massn,
+         text_p0000_massn LIKE t529t-mntxt,
+         p0000_massg LIKE p0000-massg,
+         text_p0000_massg LIKE t530t-mgtxt,
+         p0000_begda LIKE p0000-begda,
+         p0000_endda LIKE p0000-endda,
+         p0001_bukrs LIKE p0001-bukrs,
+         text_p0001_bukrs LIKE hrca_company-comp_name,
+         p0001_werks LIKE p0001-werks,
+         text_p0001_werks LIKE t500p-name1,
+         p0001_btrtl LIKE p0001-btrtl,
+         text_p0001_btrtl LIKE t001p-btext,
+         p0001_persg LIKE p0001-persg,
+         text_p0001_persg LIKE t501t-ptext,
+         p0001_persk LIKE p0001-persk,
+         text_p0001_persk LIKE t503t-ptext,
+         p0000_stat2 LIKE p0000-stat2,
+         text_p0000_stat2 LIKE t529u-text1,
+         p0001_vdsk1 LIKE p0001-vdsk1,
+         text_p0001_vdsk1 LIKE t527o-text2,
+         p0001_gsber LIKE p0001-gsber,
+         text_p0001_gsber LIKE tgsbt-gtext,
+         p0001_abkrs LIKE p0001-abkrs,
+         text_p0001_abkrs LIKE t549t-atext,
+         p0001_ansvh LIKE p0001-ansvh,
+         text_p0001_ansvh LIKE t542t-atx,
+         p0001_orgeh LIKE p0001-orgeh,
+         text_p0001_orgeh LIKE p1000-stext,
+         p0001_plans LIKE p0001-plans,
+         text_p0001_plans LIKE p1000-stext,
+         p0001_zzayv LIKE p0001-zzayv,
+         zzayv_text(015) TYPE c ,
+         candi LIKE pb0185-pernr,
+         fching LIKE pa0041-dat01,
+         fin_contra LIKE pa0019-termn,
+         p0000_aedtm LIKE p0000-aedtm,
+         p0000_uname LIKE p0000-uname,
+         banco LIKE pa0009-bankl,
+         nombank LIKE bnka-banka,
+         bankn LIKE pa0009-bankn,
+       END OF syhr_t_s_lg_bl00.
+
+TYPES: syhr_t_t_lg_bl00
+         TYPE STANDARD TABLE OF syhr_t_s_lg_bl00.
+
+DATA: syhr_lg_bl00 TYPE syhr_t_t_lg_bl00,
+      syhr_lg_bl00_wa TYPE syhr_t_s_lg_bl00.
+
+DATA: syhr_lg_bl00_dependence_ok TYPE flag_x.
+TABLES aqldb.
+
+INCLUDE rsaqexcd.
+
+DATA: BEGIN OF %st_liste OCCURS 100,
+          head(1),
+          tab(3),
+          line(6) TYPE n,
+          cont(1) TYPE n,
+          fint(1),
+          finv(1),
+          fcol(1) TYPE n,
+          text(0084),
+      END OF %st_liste.
+
+DATA %data_selected(1).
+DATA %glframe(1)  VALUE 'X' .
+DATA %uflag(1).
+DATA %ustflag(1).
+DATA %grst_text(255).
+DATA %glline TYPE i.
+DATA %tabix LIKE sy-tabix.
+DATA %prflag(1) TYPE x VALUE '02'.
+DATA lnn_count TYPE i.
+
+DATA %perc(4) TYPE p DECIMALS 3.
+DATA %p100(4) TYPE p DECIMALS 3 VALUE '100.000'.
+DATA %rangct TYPE i.
+DATA %rangcc(8).
+SELECT-OPTIONS sp$00001 FOR p0000-massn DEFAULT '60' TO '61'.
+SELECT-OPTIONS sp$00002 FOR p0000-massg.
+SELECT-OPTIONS sp$00003 FOR p0000-begda.
+SELECT-OPTIONS sp$00004 FOR p0000-aedtm.
+SELECT-OPTIONS sp$00005 FOR p0000-uname.
+SELECT-OPTIONS sp$00006 FOR p0001-plans.
+SELECT-OPTIONS sp$00007 FOR p0185-icnum.
+SELECTION-SCREEN SKIP 1.
+SELECTION-SCREEN: BEGIN OF BLOCK direct
+                  WITH FRAME TITLE text-f59.
+SELECTION-SCREEN: BEGIN OF LINE.
+PARAMETERS:       %alv RADIOBUTTON GROUP func USER-COMMAND outbut
+                         DEFAULT 'X' .
+SELECTION-SCREEN: COMMENT 4(26) text-f72 FOR FIELD %alv.
+PARAMETERS:       %alvl TYPE slis_vari.
+SELECTION-SCREEN: PUSHBUTTON 72(4) pb%exco USER-COMMAND expcol.
+SELECTION-SCREEN: END OF LINE.
+SELECTION-SCREEN: BEGIN OF LINE.
+PARAMETERS:       %nofunc RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 4(26) text-f66 FOR FIELD %nofunc
+                                         MODIF ID old.
+PARAMETERS:       %tview RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 34(26) text-f68 FOR FIELD %tview
+                                          MODIF ID old,
+                  END OF LINE.
+SELECTION-SCREEN: BEGIN OF LINE.
+PARAMETERS:       %graph RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 4(26) text-f61 FOR FIELD %graph
+                                         MODIF ID old.
+PARAMETERS:       %text RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 34(26) text-f69 FOR FIELD %text
+                                          MODIF ID old,
+                  END OF LINE.
+SELECTION-SCREEN: BEGIN OF LINE.
+PARAMETERS:       %abc RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 4(26) text-f70 FOR FIELD %abc
+                                         MODIF ID old.
+PARAMETERS:       %excel RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 34(26) text-f60 FOR FIELD %excel
+                                         MODIF ID old,
+                  END OF LINE.
+SELECTION-SCREEN: BEGIN OF LINE.
+PARAMETERS:       %eis RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 4(26) text-f63 FOR FIELD %eis
+                                         MODIF ID old.
+PARAMETERS:       %priv RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 34(26) text-f65 FOR FIELD %priv
+                                             MODIF ID old.
+SELECTION-SCREEN: END OF LINE.
+SELECTION-SCREEN: BEGIN OF LINE.
+PARAMETERS:       %xint RADIOBUTTON GROUP func MODIF ID xin.
+SELECTION-SCREEN: COMMENT 4(26) text-f73 FOR FIELD %xint
+                                         MODIF ID xin.
+PARAMETERS:       %xintk(30) LOWER CASE MODIF ID xin.
+SELECTION-SCREEN: END OF LINE.
+SELECTION-SCREEN: BEGIN OF LINE.
+PARAMETERS:       %down RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 4(26) text-f64 FOR FIELD %down
+                                         MODIF ID old.
+PARAMETERS:       %path(132) LOWER CASE MODIF ID old.
+SELECTION-SCREEN: END OF LINE.
+SELECTION-SCREEN: BEGIN OF LINE.
+PARAMETERS:       %save RADIOBUTTON GROUP func MODIF ID old.
+SELECTION-SCREEN: COMMENT 4(26) text-f62 FOR FIELD %save
+                                         MODIF ID old.
+PARAMETERS:       %listid(40) LOWER CASE MODIF ID old.
+SELECTION-SCREEN: END OF LINE.
+SELECTION-SCREEN: END OF BLOCK direct.
+SELECTION-SCREEN: END OF BLOCK prog.
+
+DATA: BEGIN OF %g00 OCCURS 100,
+            p0000-pernr LIKE p0000-pernr,
+            p0185-icnum LIKE p0185-icnum,
+            p0001-ename LIKE p0001-ename,
+            p0000-massn LIKE p0000-massn,
+            text_p0000_massn LIKE text_p0000_massn,
+            p0000-massg LIKE p0000-massg,
+            text_p0000_massg LIKE text_p0000_massg,
+            p0000-begda LIKE p0000-begda,
+            p0000-endda LIKE p0000-endda,
+            p0001-bukrs LIKE p0001-bukrs,
+            text_p0001_bukrs LIKE text_p0001_bukrs,
+            p0001-werks LIKE p0001-werks,
+            text_p0001_werks LIKE text_p0001_werks,
+            p0001-btrtl LIKE p0001-btrtl,
+            text_p0001_btrtl LIKE text_p0001_btrtl,
+            p0001-persg LIKE p0001-persg,
+            text_p0001_persg LIKE text_p0001_persg,
+            p0001-persk LIKE p0001-persk,
+            text_p0001_persk LIKE text_p0001_persk,
+            p0000-stat2 LIKE p0000-stat2,
+            text_p0000_stat2 LIKE text_p0000_stat2,
+            p0001-vdsk1 LIKE p0001-vdsk1,
+            text_p0001_vdsk1 LIKE text_p0001_vdsk1,
+            p0001-gsber LIKE p0001-gsber,
+            text_p0001_gsber LIKE text_p0001_gsber,
+            p0001-abkrs LIKE p0001-abkrs,
+            text_p0001_abkrs LIKE text_p0001_abkrs,
+            p0001-ansvh LIKE p0001-ansvh,
+            text_p0001_ansvh LIKE text_p0001_ansvh,
+            p0001-orgeh LIKE p0001-orgeh,
+            text_p0001_orgeh LIKE text_p0001_orgeh,
+            p0001-plans LIKE p0001-plans,
+            text_p0001_plans LIKE text_p0001_plans,
+            p0001-zzayv LIKE p0001-zzayv,
+            zzayv_text LIKE zzayv_text,
+            candi LIKE candi,
+            fching LIKE fching,
+            fin_contra LIKE fin_contra,
+            p0000-aedtm LIKE p0000-aedtm,
+            p0000-uname LIKE p0000-uname,
+            banco LIKE banco,
+            nombank LIKE nombank,
+            bankn LIKE bankn,
+      END OF %g00.
+DATA: BEGIN OF %%g00,
+            p0000-pernr(008),
+            p0185-icnum(012),
+            p0001-ename(040),
+            p0000-massn(002),
+            text_p0000_massn(030),
+            p0000-massg(002),
+            text_p0000_massg(030),
+            p0000-begda(010),
+            p0000-endda(010),
+            p0001-bukrs(004),
+            text_p0001_bukrs(025),
+            p0001-werks(004),
+            text_p0001_werks(030),
+            p0001-btrtl(004),
+            text_p0001_btrtl(015),
+            p0001-persg(001),
+            text_p0001_persg(020),
+            p0001-persk(002),
+            text_p0001_persk(020),
+            p0000-stat2(008),
+            text_p0000_stat2(040),
+            p0001-vdsk1(014),
+            text_p0001_vdsk1(040),
+            p0001-gsber(004),
+            text_p0001_gsber(030),
+            p0001-abkrs(002),
+            text_p0001_abkrs(020),
+            p0001-ansvh(002),
+            text_p0001_ansvh(015),
+            p0001-orgeh(008),
+            text_p0001_orgeh(040),
+            p0001-plans(008),
+            text_p0001_plans(040),
+            p0001-zzayv(003),
+            zzayv_text(015),
+            candi(015),
+            fching(010),
+            fin_contra(014),
+            p0000-aedtm(010),
+            p0000-uname(012),
+            banco(015),
+            nombank(060),
+            bankn(018),
+      END OF %%g00.
+DATA %znr TYPE i.
+DATA %lznr TYPE i VALUE 99999.
+FIELD-GROUPS header.
+FIELD-GROUPS %fg08.
+DATA %any-08.
+FIELD-GROUPS %fg09.
+DATA %any-09.
+FIELD-GROUPS %fg10.
+DATA %any-10.
+FIELD-GROUPS %fg11.
+DATA %any-11.
+FIELD-GROUPS %fg12.
+DATA %any-12.
+FIELD-GROUPS %fg13.
+DATA %any-13.
+FIELD-GROUPS %fg14.
+DATA %any-14.
+FIELD-GROUPS %fg01.
+DATA %any-01.
+FIELD-GROUPS %fg02.
+DATA %any-02.
+FIELD-GROUPS %fg03.
+DATA %any-03.
+FIELD-GROUPS %fg04.
+DATA %any-04.
+FIELD-GROUPS %fg05.
+DATA %any-05.
+FIELD-GROUPS %fg06.
+DATA %any-06.
+FIELD-GROUPS %fg07.
+DATA %any-07.
+
+CONTROLS tview100 TYPE TABLEVIEW USING SCREEN 100.
+
+AT SELECTION-SCREEN .
+  PERFORM alvl_check(rsaqexce) USING %alvl 'G00'.
+  PERFORM testmode(rsaqexce).
+  PERFORM check_expcol(rsaqexce) USING %alv.
+
+
+AT SELECTION-SCREEN ON VALUE-REQUEST FOR %alvl .
+  PERFORM alvl_value_request(rsaqexce) USING %alvl 'G00'.
+
+AT SELECTION-SCREEN ON VALUE-REQUEST FOR %xintk .
+  PERFORM xint_value_request(rsaqexce).
+
+AT SELECTION-SCREEN OUTPUT .
+
+  PERFORM rinit(rsaqbrst).
+  PERFORM set_expcol(rsaqexce) USING %alv pb%exco.
+  PERFORM alvl_set_invisible(rsaqexce).
+  PERFORM set_xint_params(rsaqexce).
+
+INITIALIZATION.
+  PERFORM init_xint(rsaqexce).
+  PERFORM set_www_flags(rsaqexce).
+  PERFORM init_print_params(rsaqexce).
+* sanchezray
+* Status ocupación
+  MOVE: 'E'  TO pnpstat2-sign,
+        'EQ' TO pnpstat2-option,
+        '0'  TO pnpstat2-low.
+  APPEND pnpstat2.
+* Grupo de personal
+  MOVE: 'I'  TO pnppersg-sign,
+        'EQ' TO pnppersg-option,
+        '1'  TO pnppersg-low.
+  APPEND pnppersg.
+  MOVE: '2'  TO pnppersg-low.
+  APPEND pnppersg.
+  MOVE: '3'  TO pnppersg-low.
+  APPEND pnppersg.
+  MOVE: 'C'  TO pnppersg-low.
+  APPEND pnppersg.
+* Area de Personal
+  MOVE: 'I'   TO pnppersk-sign,
+        'EQ'  TO pnppersk-option,
+        '01'  TO pnppersk-low.
+  APPEND pnppersk.
+  MOVE: '02'  TO pnppersk-low.
+  APPEND pnppersk.
+  MOVE: '03'  TO pnppersk-low.
+  APPEND pnppersk.
+  MOVE: '04'  TO pnppersk-low.
+  APPEND pnppersk.
+  MOVE: '13'  TO pnppersk-low.
+  APPEND pnppersk.
+  MOVE: '14'  TO pnppersk-low.
+  APPEND pnppersk.
+* Hoy
+  MOVE: 'X' TO pnptimr1.
+*
+
+START-OF-SELECTION.
+  INSERT %count-p0000 INTO header.
+  INSERT %linr-p0000 INTO header.
+  INSERT %line-p0000 INTO header.
+  INSERT p0000-pernr INTO %fg01.
+  INSERT p0185-icnum INTO %fg01.
+  INSERT p0001-ename INTO %fg01.
+  INSERT p0000-massn INTO %fg01.
+  INSERT text_p0000_massn INTO %fg02.
+  INSERT p0000-massg INTO %fg02.
+  INSERT text_p0000_massg INTO %fg02.
+  INSERT p0000-begda INTO %fg02.
+  INSERT p0000-endda INTO %fg03.
+  INSERT p0001-bukrs INTO %fg03.
+  INSERT text_p0001_bukrs INTO %fg04.
+  INSERT p0001-werks INTO %fg04.
+  INSERT text_p0001_werks INTO %fg04.
+  INSERT p0001-btrtl INTO %fg04.
+  INSERT text_p0001_btrtl INTO %fg05.
+  INSERT p0001-persg INTO %fg05.
+  INSERT text_p0001_persg INTO %fg05.
+  INSERT p0001-persk INTO %fg05.
+  INSERT text_p0001_persk INTO %fg05.
+  INSERT p0000-stat2 INTO %fg05.
+  INSERT text_p0000_stat2 INTO %fg06.
+  INSERT p0001-vdsk1 INTO %fg07.
+  INSERT text_p0001_vdsk1 INTO %fg08.
+  INSERT p0001-gsber INTO %fg08.
+  INSERT text_p0001_gsber INTO %fg08.
+  INSERT p0001-abkrs INTO %fg08.
+  INSERT text_p0001_abkrs INTO %fg09.
+  INSERT p0001-ansvh INTO %fg09.
+  INSERT text_p0001_ansvh INTO %fg09.
+  INSERT p0001-orgeh INTO %fg09.
+  INSERT text_p0001_orgeh INTO %fg10.
+  INSERT p0001-plans INTO %fg10.
+  INSERT text_p0001_plans INTO %fg11.
+  INSERT p0001-zzayv INTO %fg11.
+  INSERT zzayv_text INTO %fg11.
+  INSERT candi INTO %fg11.
+  INSERT fching INTO %fg12.
+  INSERT fin_contra INTO %fg12.
+  INSERT p0000-aedtm INTO %fg12.
+  INSERT p0000-uname INTO %fg12.
+  INSERT banco INTO %fg13.
+  INSERT nombank INTO %fg13.
+  INSERT bankn INTO %fg14.
+  PERFORM init_texthandling(rsaqexce) USING 'CL_HR_TEXT_IDENTIFIER' ' '
+          'LISTADO_INF_PERSONAL'.
+  PERFORM %comp_ldesc.
+  MOVE: 'I'  TO rtmart-sign,
+        'BT' TO rtmart-option,
+        '13' TO rtmart-low,
+        '16' TO rtmart-high.
+  APPEND rtmart.
+* **************************************************************
+* create text identifier object
+* **************************************************************
+  CREATE OBJECT syhr_text_identifier_obj.
+
+
+* **************************************************************
+* store evaluation BEGDA and ENDDA
+  syhr_evaluation_begda = pn-begda.
+  syhr_evaluation_endda = pn-endda.
+
+* **************************************************************
+* read only data within evaluation period for all infotypes
+* excluding 0000 and 0001 (set switch)
+  pnp_read_infotypes_with_time = 'Y'.
+
+* **************************************************************
+* create condition for extended pernr selection of LDB
+* **************************************************************
+  CLEAR syhr_ext_pernr_sel_conds[].
+
+* conditions for IT0185-ICNUM  [P0185]
+  LOOP AT sp$00007.
+    CLEAR syhr_ext_pernr_sel_conds_wa.
+    syhr_ext_pernr_sel_conds_wa-tclas = 'A'.
+    syhr_ext_pernr_sel_conds_wa-infty = '0185'.
+    syhr_ext_pernr_sel_conds_wa-fieldname = 'ICNUM'.
+    syhr_ext_pernr_sel_conds_wa-fieldkind = ' '.
+    syhr_ext_pernr_sel_conds_wa-sign = sp$00007-sign.
+    syhr_ext_pernr_sel_conds_wa-opti = sp$00007-option.
+    syhr_ext_pernr_sel_conds_wa-low = sp$00007-low.
+    syhr_ext_pernr_sel_conds_wa-high = sp$00007-high.
+    syhr_ext_pernr_sel_conds_wa-otype = ' '.
+    syhr_ext_pernr_sel_conds_wa-rsign = ' '.
+    syhr_ext_pernr_sel_conds_wa-relat = ' '.
+    syhr_ext_pernr_sel_conds_wa-sclas = ' '.
+    APPEND syhr_ext_pernr_sel_conds_wa TO syhr_ext_pernr_sel_conds.
+  ENDLOOP.
+
+
+* conditions for IT0000-MASSN  [P0000]
+  LOOP AT sp$00001.
+    CLEAR syhr_ext_pernr_sel_conds_wa.
+    syhr_ext_pernr_sel_conds_wa-tclas = 'A'.
+    syhr_ext_pernr_sel_conds_wa-infty = '0000'.
+    syhr_ext_pernr_sel_conds_wa-fieldname = 'MASSN'.
+    syhr_ext_pernr_sel_conds_wa-fieldkind = ' '.
+    syhr_ext_pernr_sel_conds_wa-sign = sp$00001-sign.
+    syhr_ext_pernr_sel_conds_wa-opti = sp$00001-option.
+    syhr_ext_pernr_sel_conds_wa-low = sp$00001-low.
+    syhr_ext_pernr_sel_conds_wa-high = sp$00001-high.
+    syhr_ext_pernr_sel_conds_wa-otype = ' '.
+    syhr_ext_pernr_sel_conds_wa-rsign = ' '.
+    syhr_ext_pernr_sel_conds_wa-relat = ' '.
+    syhr_ext_pernr_sel_conds_wa-sclas = ' '.
+    APPEND syhr_ext_pernr_sel_conds_wa TO syhr_ext_pernr_sel_conds.
+  ENDLOOP.
+
+
+* conditions for IT0000-MASSG  [P0000]
+  LOOP AT sp$00002.
+    CLEAR syhr_ext_pernr_sel_conds_wa.
+    syhr_ext_pernr_sel_conds_wa-tclas = 'A'.
+    syhr_ext_pernr_sel_conds_wa-infty = '0000'.
+    syhr_ext_pernr_sel_conds_wa-fieldname = 'MASSG'.
+    syhr_ext_pernr_sel_conds_wa-fieldkind = ' '.
+    syhr_ext_pernr_sel_conds_wa-sign = sp$00002-sign.
+    syhr_ext_pernr_sel_conds_wa-opti = sp$00002-option.
+    syhr_ext_pernr_sel_conds_wa-low = sp$00002-low.
+    syhr_ext_pernr_sel_conds_wa-high = sp$00002-high.
+    syhr_ext_pernr_sel_conds_wa-otype = ' '.
+    syhr_ext_pernr_sel_conds_wa-rsign = ' '.
+    syhr_ext_pernr_sel_conds_wa-relat = ' '.
+    syhr_ext_pernr_sel_conds_wa-sclas = ' '.
+    APPEND syhr_ext_pernr_sel_conds_wa TO syhr_ext_pernr_sel_conds.
+  ENDLOOP.
+
+
+* conditions for IT0000-BEGDA  [P0000]
+  LOOP AT sp$00003.
+    CLEAR syhr_ext_pernr_sel_conds_wa.
+    syhr_ext_pernr_sel_conds_wa-tclas = 'A'.
+    syhr_ext_pernr_sel_conds_wa-infty = '0000'.
+    syhr_ext_pernr_sel_conds_wa-fieldname = 'BEGDA'.
+    syhr_ext_pernr_sel_conds_wa-fieldkind = ' '.
+    syhr_ext_pernr_sel_conds_wa-sign = sp$00003-sign.
+    syhr_ext_pernr_sel_conds_wa-opti = sp$00003-option.
+    syhr_ext_pernr_sel_conds_wa-low = sp$00003-low.
+    syhr_ext_pernr_sel_conds_wa-high = sp$00003-high.
+    syhr_ext_pernr_sel_conds_wa-otype = ' '.
+    syhr_ext_pernr_sel_conds_wa-rsign = ' '.
+    syhr_ext_pernr_sel_conds_wa-relat = ' '.
+    syhr_ext_pernr_sel_conds_wa-sclas = ' '.
+    APPEND syhr_ext_pernr_sel_conds_wa TO syhr_ext_pernr_sel_conds.
+  ENDLOOP.
+
+
+* conditions for IT0001-PLANS  [P0001]
+  LOOP AT sp$00006.
+    CLEAR syhr_ext_pernr_sel_conds_wa.
+    syhr_ext_pernr_sel_conds_wa-tclas = 'A'.
+    syhr_ext_pernr_sel_conds_wa-infty = '0001'.
+    syhr_ext_pernr_sel_conds_wa-fieldname = 'PLANS'.
+    syhr_ext_pernr_sel_conds_wa-fieldkind = ' '.
+    syhr_ext_pernr_sel_conds_wa-sign = sp$00006-sign.
+    syhr_ext_pernr_sel_conds_wa-opti = sp$00006-option.
+    syhr_ext_pernr_sel_conds_wa-low = sp$00006-low.
+    syhr_ext_pernr_sel_conds_wa-high = sp$00006-high.
+    syhr_ext_pernr_sel_conds_wa-otype = ' '.
+    syhr_ext_pernr_sel_conds_wa-rsign = ' '.
+    syhr_ext_pernr_sel_conds_wa-relat = ' '.
+    syhr_ext_pernr_sel_conds_wa-sclas = ' '.
+    APPEND syhr_ext_pernr_sel_conds_wa TO syhr_ext_pernr_sel_conds.
+  ENDLOOP.
+
+
+* conditions for IT0000-AEDTM  [P0000]
+  LOOP AT sp$00004.
+    CLEAR syhr_ext_pernr_sel_conds_wa.
+    syhr_ext_pernr_sel_conds_wa-tclas = 'A'.
+    syhr_ext_pernr_sel_conds_wa-infty = '0000'.
+    syhr_ext_pernr_sel_conds_wa-fieldname = 'AEDTM'.
+    syhr_ext_pernr_sel_conds_wa-fieldkind = ' '.
+    syhr_ext_pernr_sel_conds_wa-sign = sp$00004-sign.
+    syhr_ext_pernr_sel_conds_wa-opti = sp$00004-option.
+    syhr_ext_pernr_sel_conds_wa-low = sp$00004-low.
+    syhr_ext_pernr_sel_conds_wa-high = sp$00004-high.
+    syhr_ext_pernr_sel_conds_wa-otype = ' '.
+    syhr_ext_pernr_sel_conds_wa-rsign = ' '.
+    syhr_ext_pernr_sel_conds_wa-relat = ' '.
+    syhr_ext_pernr_sel_conds_wa-sclas = ' '.
+    APPEND syhr_ext_pernr_sel_conds_wa TO syhr_ext_pernr_sel_conds.
+  ENDLOOP.
+
+
+* conditions for IT0000-UNAME  [P0000]
+  LOOP AT sp$00005.
+    CLEAR syhr_ext_pernr_sel_conds_wa.
+    syhr_ext_pernr_sel_conds_wa-tclas = 'A'.
+    syhr_ext_pernr_sel_conds_wa-infty = '0000'.
+    syhr_ext_pernr_sel_conds_wa-fieldname = 'UNAME'.
+    syhr_ext_pernr_sel_conds_wa-fieldkind = ' '.
+    syhr_ext_pernr_sel_conds_wa-sign = sp$00005-sign.
+    syhr_ext_pernr_sel_conds_wa-opti = sp$00005-option.
+    syhr_ext_pernr_sel_conds_wa-low = sp$00005-low.
+    syhr_ext_pernr_sel_conds_wa-high = sp$00005-high.
+    syhr_ext_pernr_sel_conds_wa-otype = ' '.
+    syhr_ext_pernr_sel_conds_wa-rsign = ' '.
+    syhr_ext_pernr_sel_conds_wa-relat = ' '.
+    syhr_ext_pernr_sel_conds_wa-sclas = ' '.
+    APPEND syhr_ext_pernr_sel_conds_wa TO syhr_ext_pernr_sel_conds.
+  ENDLOOP.
+
+
+* set conditions for ext. pernr selection in LDB, if supported
+  PERFORM mac_set_ext_pernr_sel_conds IN PROGRAM sapdbpnp
+                                      IF FOUND "must not exist
+                                USING syhr_ext_pernr_sel_conds[]
+                                      syhr_evaluation_begda
+                                      syhr_evaluation_endda.
+
+
+
+GET pernr .
+  %dbacc = %dbacc - 1.
+  IF %dbacc = 0.
+    STOP.
+  ENDIF.
+* store object-id from LDB PNP
+  CLEAR syhr_object-plvar.
+  syhr_object-otype = 'P'.
+  syhr_object-objid = pernr-pernr.
+
+* store data of infty 0001 by copying P0001
+  syhr_x_it_0001[] = p0001[].
+
+* **************************************************************
+* process only valid datasets
+* **************************************************************
+  DELETE p0000 WHERE begda > syhr_evaluation_endda OR
+         endda < syhr_evaluation_begda.
+
+  DELETE p0185 WHERE begda > syhr_evaluation_endda OR
+         endda < syhr_evaluation_begda.
+
+  DELETE p0001 WHERE begda > syhr_evaluation_endda OR
+         endda < syhr_evaluation_begda.
+
+* **************************************************************
+* P0000 - upper loop
+* **************************************************************
+  CLEAR syhr_p0000_itab[].
+  CLEAR syhr_p0000_itab_wa.
+  ASSIGN syhr_p0000_itab_wa-p0000 TO <syhr_p0000_wa>.
+  LOOP AT p0000 INTO <syhr_p0000_wa>.
+    syhr_p0000_index = sy-tabix.
+
+*   check select-option
+    IF NOT <syhr_p0000_wa>-massn IN sp$00001.
+      DELETE p0000 INDEX syhr_p0000_index.
+      CONTINUE.
+    ENDIF.
+
+*   check select-option
+    IF NOT <syhr_p0000_wa>-massg IN sp$00002.
+      DELETE p0000 INDEX syhr_p0000_index.
+      CONTINUE.
+    ENDIF.
+
+*   check select-option
+    IF NOT <syhr_p0000_wa>-begda IN sp$00003.
+      DELETE p0000 INDEX syhr_p0000_index.
+      CONTINUE.
+    ENDIF.
+
+*   check select-option
+    IF NOT <syhr_p0000_wa>-aedtm IN sp$00004.
+      DELETE p0000 INDEX syhr_p0000_index.
+      CONTINUE.
+    ENDIF.
+
+*   check select-option
+    IF NOT <syhr_p0000_wa>-uname IN sp$00005.
+      DELETE p0000 INDEX syhr_p0000_index.
+      CONTINUE.
+    ENDIF.
+
+*   store valid period for dataset
+    syhr_infty_begda = <syhr_p0000_wa>-begda.
+    syhr_infty_endda = <syhr_p0000_wa>-endda.
+    syhr_p0000_itab_wa-begda = syhr_infty_begda.
+    syhr_p0000_itab_wa-endda = syhr_infty_endda.
+
+*   store object-id
+    syhr_p0000_itab_wa-object-objid = <syhr_p0000_wa>-pernr.
+
+*   get current IT 0001
+    CLEAR syhr_x_it_0001_wa.
+    LOOP AT syhr_x_it_0001 INTO syhr_x_it_0001_wa
+            WHERE pernr = syhr_p0000_itab_wa-object-objid
+              AND begda <= syhr_infty_endda
+              AND endda >= syhr_infty_begda.
+    ENDLOOP.
+
+*   get molga
+    PERFORM syhr_get_country_info USING syhr_x_it_0001_wa-werks
+                                  CHANGING syhr_x_molga
+                                           syhr_dummy_land1.
+
+*   store special parameters for reading text fields
+    CLEAR syhr_txid_special_paras[].
+*   store BEGIN_DATE
+    syhr_txid_special_paras_wa-fieldname = 'BEGIN_DATE'.
+    GET REFERENCE OF syhr_infty_begda
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   store END_DATE
+    syhr_txid_special_paras_wa-fieldname = 'END_DATE'.
+    GET REFERENCE OF syhr_infty_endda
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   store TCLAS
+    syhr_txid_special_paras_wa-fieldname = 'TCLAS'.
+    GET REFERENCE OF syhr_c_tclas_a
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   store INFTY_0001
+    syhr_txid_special_paras_wa-fieldname = 'INFTY_0001'.
+    GET REFERENCE OF syhr_x_it_0001_wa
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   store MOLGA
+    syhr_txid_special_paras_wa-fieldname = 'MOLGA'.
+    GET REFERENCE OF syhr_x_molga
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   calculate text fields for table P0000
+    CLEAR syhr_txid_fieldnames[].
+    APPEND 'MASSN' TO syhr_txid_fieldnames.
+    APPEND 'MASSG' TO syhr_txid_fieldnames.
+    APPEND 'STAT2' TO syhr_txid_fieldnames.
+
+    CALL METHOD syhr_text_identifier_obj->read_text
+      EXPORTING
+        tabname                 = 'P0000'
+*       FIELDNAME               =
+        fieldnames              = syhr_txid_fieldnames
+        record                  = <syhr_p0000_wa>
+        record_specified        = 'X'
+*       LANGUAGE                = SY-LANGU
+        special_parameters      = syhr_txid_special_paras
+*       VALUESOURCE_TABLES      =
+      IMPORTING
+*       TEXT                    =
+*       TEXT_FOR_VALUE_READ     =
+        text_identifier_results = syhr_txid_results
+      EXCEPTIONS
+        internal_error             = 1
+        illegal_call               = 2
+        illegal_table              = 3
+        illegal_field              = 4
+        no_text                    = 5
+        record_required            = 6
+        illegal_record             = 7
+        table_record_required      = 8
+        illegal_table_record       = 9
+        special_parameter_mismatch = 10
+        OTHERS                     = 11.
+
+    IF sy-subrc = 0.
+      LOOP AT syhr_txid_results ASSIGNING <syhr_txid_results_wa>.
+        CASE <syhr_txid_results_wa>-fieldname.
+          WHEN 'MASSN'.
+            text_p0000_massn = <syhr_txid_results_wa>-text.
+            syhr_p0000_itab_wa-text_p0000_massn = text_p0000_massn.
+          WHEN 'MASSG'.
+            text_p0000_massg = <syhr_txid_results_wa>-text.
+            syhr_p0000_itab_wa-text_p0000_massg = text_p0000_massg.
+          WHEN 'STAT2'.
+            text_p0000_stat2 = <syhr_txid_results_wa>-text.
+            syhr_p0000_itab_wa-text_p0000_stat2 = text_p0000_stat2.
+        ENDCASE.
+      ENDLOOP.
+    ELSE.
+*     store initial value for MASSN.
+      CLEAR text_p0000_massn.
+      CLEAR syhr_p0000_itab_wa-text_p0000_massn.
+*     store initial value for MASSG.
+      CLEAR text_p0000_massg.
+      CLEAR syhr_p0000_itab_wa-text_p0000_massg.
+*     store initial value for STAT2.
+      CLEAR text_p0000_stat2.
+      CLEAR syhr_p0000_itab_wa-text_p0000_stat2.
+    ENDIF.
+
+*   ****** table line SYHR_P0000_ITAB_WA complete ******
+    APPEND syhr_p0000_itab_wa TO syhr_p0000_itab.
+
+  ENDLOOP.
+
+* after applying select option, datasets must be left
+  IF ( syhr_p0000_itab[] IS INITIAL ) AND "no datasets
+     (                                 "select-options specified?
+       ( NOT sp$00001[] IS INITIAL ) OR
+       ( NOT sp$00002[] IS INITIAL ) OR
+       ( NOT sp$00003[] IS INITIAL ) OR
+       ( NOT sp$00004[] IS INITIAL ) OR
+       ( NOT sp$00005[] IS INITIAL )
+     ).
+    REJECT. "no further processing of this object
+  ENDIF.
+
+
+* **************************************************************
+* P0185 - upper loop
+* **************************************************************
+  CLEAR syhr_p0185_itab[].
+  CLEAR syhr_p0185_itab_wa.
+  ASSIGN syhr_p0185_itab_wa-p0185 TO <syhr_p0185_wa>.
+  LOOP AT p0185 INTO <syhr_p0185_wa>.
+    syhr_p0185_index = sy-tabix.
+
+*   check select-option
+    IF NOT <syhr_p0185_wa>-icnum IN sp$00007.
+      DELETE p0185 INDEX syhr_p0185_index.
+      CONTINUE.
+    ENDIF.
+
+*   store valid period for dataset
+    syhr_infty_begda = <syhr_p0185_wa>-begda.
+    syhr_infty_endda = <syhr_p0185_wa>-endda.
+    syhr_p0185_itab_wa-begda = syhr_infty_begda.
+    syhr_p0185_itab_wa-endda = syhr_infty_endda.
+
+*   store object-id
+    syhr_p0185_itab_wa-object-objid = <syhr_p0185_wa>-pernr.
+
+*   ****** table line SYHR_P0185_ITAB_WA complete ******
+    APPEND syhr_p0185_itab_wa TO syhr_p0185_itab.
+
+  ENDLOOP.
+
+* after applying select option, datasets must be left
+  IF ( syhr_p0185_itab[] IS INITIAL ) AND "no datasets
+     (                                 "select-options specified?
+       ( NOT sp$00007[] IS INITIAL )
+     ).
+    REJECT. "no further processing of this object
+  ENDIF.
+
+
+* **************************************************************
+* P0001 - upper loop
+* **************************************************************
+  CLEAR syhr_p0001_itab[].
+  CLEAR syhr_p0001_itab_wa.
+  ASSIGN syhr_p0001_itab_wa-p0001 TO <syhr_p0001_wa>.
+  LOOP AT p0001 INTO <syhr_p0001_wa>.
+    syhr_p0001_index = sy-tabix.
+
+*   check select-option
+    IF NOT <syhr_p0001_wa>-plans IN sp$00006.
+      DELETE p0001 INDEX syhr_p0001_index.
+      CONTINUE.
+    ENDIF.
+
+*   store valid period for dataset
+    syhr_infty_begda = <syhr_p0001_wa>-begda.
+    syhr_infty_endda = <syhr_p0001_wa>-endda.
+    syhr_p0001_itab_wa-begda = syhr_infty_begda.
+    syhr_p0001_itab_wa-endda = syhr_infty_endda.
+
+*   store object-id
+    syhr_p0001_itab_wa-object-objid = <syhr_p0001_wa>-pernr.
+
+*   get current IT 0001
+    CLEAR syhr_x_it_0001_wa.
+    LOOP AT syhr_x_it_0001 INTO syhr_x_it_0001_wa
+            WHERE pernr = syhr_p0001_itab_wa-object-objid
+              AND begda <= syhr_infty_endda
+              AND endda >= syhr_infty_begda.
+    ENDLOOP.
+
+*   get molga
+    PERFORM syhr_get_country_info USING syhr_x_it_0001_wa-werks
+                                  CHANGING syhr_x_molga
+                                           syhr_dummy_land1.
+
+*   store special parameters for reading text fields
+    CLEAR syhr_txid_special_paras[].
+*   store BEGIN_DATE
+    syhr_txid_special_paras_wa-fieldname = 'BEGIN_DATE'.
+    GET REFERENCE OF syhr_infty_begda
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   store END_DATE
+    syhr_txid_special_paras_wa-fieldname = 'END_DATE'.
+    GET REFERENCE OF syhr_infty_endda
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   store TCLAS
+    syhr_txid_special_paras_wa-fieldname = 'TCLAS'.
+    GET REFERENCE OF syhr_c_tclas_a
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   store INFTY_0001
+    syhr_txid_special_paras_wa-fieldname = 'INFTY_0001'.
+    GET REFERENCE OF syhr_x_it_0001_wa
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   store MOLGA
+    syhr_txid_special_paras_wa-fieldname = 'MOLGA'.
+    GET REFERENCE OF syhr_x_molga
+                INTO syhr_txid_special_paras_wa-fieldvalue.
+    APPEND syhr_txid_special_paras_wa
+           TO syhr_txid_special_paras.
+
+*   calculate text fields for table P0001
+    CLEAR syhr_txid_fieldnames[].
+    APPEND 'BUKRS' TO syhr_txid_fieldnames.
+    APPEND 'WERKS' TO syhr_txid_fieldnames.
+    APPEND 'BTRTL' TO syhr_txid_fieldnames.
+    APPEND 'PERSG' TO syhr_txid_fieldnames.
+    APPEND 'PERSK' TO syhr_txid_fieldnames.
+    APPEND 'VDSK1' TO syhr_txid_fieldnames.
+    APPEND 'GSBER' TO syhr_txid_fieldnames.
+    APPEND 'ABKRS' TO syhr_txid_fieldnames.
+    APPEND 'ANSVH' TO syhr_txid_fieldnames.
+    APPEND 'ORGEH' TO syhr_txid_fieldnames.
+    APPEND 'PLANS' TO syhr_txid_fieldnames.
+
+    CALL METHOD syhr_text_identifier_obj->read_text
+      EXPORTING
+        tabname                 = 'P0001'
+*       FIELDNAME               =
+        fieldnames              = syhr_txid_fieldnames
+        record                  = <syhr_p0001_wa>
+        record_specified        = 'X'
+*       LANGUAGE                = SY-LANGU
+        special_parameters      = syhr_txid_special_paras
+*       VALUESOURCE_TABLES      =
+      IMPORTING
+*       TEXT                    =
+*       TEXT_FOR_VALUE_READ     =
+        text_identifier_results = syhr_txid_results
+      EXCEPTIONS
+        internal_error             = 1
+        illegal_call               = 2
+        illegal_table              = 3
+        illegal_field              = 4
+        no_text                    = 5
+        record_required            = 6
+        illegal_record             = 7
+        table_record_required      = 8
+        illegal_table_record       = 9
+        special_parameter_mismatch = 10
+        OTHERS                     = 11.
+
+    IF sy-subrc = 0.
+      LOOP AT syhr_txid_results ASSIGNING <syhr_txid_results_wa>.
+        CASE <syhr_txid_results_wa>-fieldname.
+          WHEN 'BUKRS'.
+            text_p0001_bukrs = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_bukrs = text_p0001_bukrs.
+          WHEN 'WERKS'.
+            text_p0001_werks = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_werks = text_p0001_werks.
+          WHEN 'BTRTL'.
+            text_p0001_btrtl = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_btrtl = text_p0001_btrtl.
+          WHEN 'PERSG'.
+            text_p0001_persg = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_persg = text_p0001_persg.
+          WHEN 'PERSK'.
+            text_p0001_persk = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_persk = text_p0001_persk.
+          WHEN 'VDSK1'.
+            text_p0001_vdsk1 = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_vdsk1 = text_p0001_vdsk1.
+          WHEN 'GSBER'.
+            text_p0001_gsber = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_gsber = text_p0001_gsber.
+          WHEN 'ABKRS'.
+            text_p0001_abkrs = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_abkrs = text_p0001_abkrs.
+          WHEN 'ANSVH'.
+            text_p0001_ansvh = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_ansvh = text_p0001_ansvh.
+          WHEN 'ORGEH'.
+            text_p0001_orgeh = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_orgeh = text_p0001_orgeh.
+          WHEN 'PLANS'.
+            text_p0001_plans = <syhr_txid_results_wa>-text.
+            syhr_p0001_itab_wa-text_p0001_plans = text_p0001_plans.
+        ENDCASE.
+      ENDLOOP.
+    ELSE.
+*     store initial value for BUKRS.
+      CLEAR text_p0001_bukrs.
+      CLEAR syhr_p0001_itab_wa-text_p0001_bukrs.
+*     store initial value for WERKS.
+      CLEAR text_p0001_werks.
+      CLEAR syhr_p0001_itab_wa-text_p0001_werks.
+*     store initial value for BTRTL.
+      CLEAR text_p0001_btrtl.
+      CLEAR syhr_p0001_itab_wa-text_p0001_btrtl.
+*     store initial value for PERSG.
+      CLEAR text_p0001_persg.
+      CLEAR syhr_p0001_itab_wa-text_p0001_persg.
+*     store initial value for PERSK.
+      CLEAR text_p0001_persk.
+      CLEAR syhr_p0001_itab_wa-text_p0001_persk.
+*     store initial value for VDSK1.
+      CLEAR text_p0001_vdsk1.
+      CLEAR syhr_p0001_itab_wa-text_p0001_vdsk1.
+*     store initial value for GSBER.
+      CLEAR text_p0001_gsber.
+      CLEAR syhr_p0001_itab_wa-text_p0001_gsber.
+*     store initial value for ABKRS.
+      CLEAR text_p0001_abkrs.
+      CLEAR syhr_p0001_itab_wa-text_p0001_abkrs.
+*     store initial value for ANSVH.
+      CLEAR text_p0001_ansvh.
+      CLEAR syhr_p0001_itab_wa-text_p0001_ansvh.
+*     store initial value for ORGEH.
+      CLEAR text_p0001_orgeh.
+      CLEAR syhr_p0001_itab_wa-text_p0001_orgeh.
+*     store initial value for PLANS.
+      CLEAR text_p0001_plans.
+      CLEAR syhr_p0001_itab_wa-text_p0001_plans.
+    ENDIF.
+
+*   ****** table line SYHR_P0001_ITAB_WA complete ******
+    APPEND syhr_p0001_itab_wa TO syhr_p0001_itab.
+
+  ENDLOOP.
+
+* after applying select option, datasets must be left
+  IF ( syhr_p0001_itab[] IS INITIAL ) AND "no datasets
+     (                                 "select-options specified?
+       ( NOT sp$00006[] IS INITIAL )
+     ).
+    REJECT. "no further processing of this object
+  ENDIF.
+
+
+* **************************************************************
+* **************************************************************
+* process partial list BL00
+* **************************************************************
+* **************************************************************
+
+
+* **************************************************************
+* P0000 - provide
+* **************************************************************
+  SORT syhr_p0000_itab STABLE BY endda begda.
+  CLEAR syhr_p0000_proc[].
+
+  LOOP AT syhr_p0000_itab INTO syhr_p0000_itab_wa.
+
+    syhr_tmp_begda = syhr_p0000_itab_wa-begda - 1.
+    CLEAR syhr_found.
+    LOOP AT syhr_p0000_proc INTO syhr_p0000_proc_wa
+            WHERE endda >= syhr_tmp_begda
+              AND p0000-pernr = syhr_p0000_itab_wa-p0000-pernr
+              AND p0000-massn = syhr_p0000_itab_wa-p0000-massn
+              AND text_p0000_massn = syhr_p0000_itab_wa-text_p0000_massn
+              AND p0000-massg = syhr_p0000_itab_wa-p0000-massg
+              AND text_p0000_massg = syhr_p0000_itab_wa-text_p0000_massg
+              AND p0000-begda = syhr_p0000_itab_wa-p0000-begda
+              AND p0000-endda = syhr_p0000_itab_wa-p0000-endda
+              AND p0000-stat2 = syhr_p0000_itab_wa-p0000-stat2
+              AND text_p0000_stat2 = syhr_p0000_itab_wa-text_p0000_stat2
+              AND p0000-aedtm = syhr_p0000_itab_wa-p0000-aedtm
+              AND p0000-uname = syhr_p0000_itab_wa-p0000-uname .
+      IF NOT syhr_found = 'X'.
+        syhr_found = 'X'.
+
+        syhr_p0000_proc_wa-endda = syhr_p0000_itab_wa-endda.
+        IF syhr_p0000_itab_wa-begda < syhr_p0000_proc_wa-begda.
+          syhr_p0000_proc_wa-begda = syhr_p0000_itab_wa-begda.
+        ENDIF.
+        MODIFY syhr_p0000_proc FROM syhr_p0000_proc_wa
+               INDEX sy-tabix
+               TRANSPORTING begda endda.
+      ELSE.
+        DELETE syhr_p0000_proc INDEX sy-tabix.
+      ENDIF.
+    ENDLOOP.
+
+    IF sy-subrc <> 0.
+*     there is no (matching) dataset yet
+      APPEND syhr_p0000_itab_wa TO syhr_p0000_proc.
+    ENDIF.
+
+  ENDLOOP.
+
+
+* **************************************************************
+* P0185 - no provide
+* **************************************************************
+  syhr_p0185_proc[] = syhr_p0185_itab[].
+
+
+* **************************************************************
+* P0001 - provide
+* **************************************************************
+  SORT syhr_p0001_itab STABLE BY endda begda.
+  CLEAR syhr_p0001_proc[].
+
+  LOOP AT syhr_p0001_itab INTO syhr_p0001_itab_wa.
+
+    syhr_tmp_begda = syhr_p0001_itab_wa-begda - 1.
+    CLEAR syhr_found.
+    LOOP AT syhr_p0001_proc INTO syhr_p0001_proc_wa
+            WHERE endda >= syhr_tmp_begda
+              AND p0001-ename = syhr_p0001_itab_wa-p0001-ename
+              AND p0001-bukrs = syhr_p0001_itab_wa-p0001-bukrs
+              AND text_p0001_bukrs = syhr_p0001_itab_wa-text_p0001_bukrs
+              AND p0001-werks = syhr_p0001_itab_wa-p0001-werks
+              AND text_p0001_werks = syhr_p0001_itab_wa-text_p0001_werks
+              AND p0001-btrtl = syhr_p0001_itab_wa-p0001-btrtl
+              AND text_p0001_btrtl = syhr_p0001_itab_wa-text_p0001_btrtl
+              AND p0001-persg = syhr_p0001_itab_wa-p0001-persg
+              AND text_p0001_persg = syhr_p0001_itab_wa-text_p0001_persg
+              AND p0001-persk = syhr_p0001_itab_wa-p0001-persk
+              AND text_p0001_persk = syhr_p0001_itab_wa-text_p0001_persk
+              AND p0001-vdsk1 = syhr_p0001_itab_wa-p0001-vdsk1
+              AND text_p0001_vdsk1 = syhr_p0001_itab_wa-text_p0001_vdsk1
+              AND p0001-gsber = syhr_p0001_itab_wa-p0001-gsber
+              AND text_p0001_gsber = syhr_p0001_itab_wa-text_p0001_gsber
+              AND p0001-abkrs = syhr_p0001_itab_wa-p0001-abkrs
+              AND text_p0001_abkrs = syhr_p0001_itab_wa-text_p0001_abkrs
+              AND p0001-ansvh = syhr_p0001_itab_wa-p0001-ansvh
+              AND text_p0001_ansvh = syhr_p0001_itab_wa-text_p0001_ansvh
+              AND p0001-orgeh = syhr_p0001_itab_wa-p0001-orgeh
+              AND text_p0001_orgeh = syhr_p0001_itab_wa-text_p0001_orgeh
+              AND p0001-plans = syhr_p0001_itab_wa-p0001-plans
+              AND text_p0001_plans = syhr_p0001_itab_wa-text_p0001_plans
+              AND p0001-zzayv = syhr_p0001_itab_wa-p0001-zzayv .
+      IF NOT syhr_found = 'X'.
+        syhr_found = 'X'.
+
+        syhr_p0001_proc_wa-endda = syhr_p0001_itab_wa-endda.
+        IF syhr_p0001_itab_wa-begda < syhr_p0001_proc_wa-begda.
+          syhr_p0001_proc_wa-begda = syhr_p0001_itab_wa-begda.
+        ENDIF.
+        MODIFY syhr_p0001_proc FROM syhr_p0001_proc_wa
+               INDEX sy-tabix
+               TRANSPORTING begda endda.
+      ELSE.
+        DELETE syhr_p0001_proc INDEX sy-tabix.
+      ENDIF.
+    ENDLOOP.
+
+    IF sy-subrc <> 0.
+*     there is no (matching) dataset yet
+      APPEND syhr_p0001_itab_wa TO syhr_p0001_proc.
+    ENDIF.
+
+  ENDLOOP.
+
+
+* **************************************************************
+* initialize variables for split calculation
+* **************************************************************
+* clear collection of dates for time dominant inftys
+  CLEAR syhr_dominant_begdas[].
+  CLEAR syhr_dominant_enddas[].
+
+* initialize dates for time sensitive inftys
+  syhr_lowest_sensitive_begda = syhr_c_high_date.
+  syhr_highest_sensitive_endda = syhr_c_low_date.
+  syhr_lowest_sensitive_endda = syhr_c_high_date.
+  syhr_highest_sensitive_begda = syhr_c_low_date.
+
+  CLEAR syhr_time_sensitive_dat_exists.
+  CLEAR syhr_time_indep_dat_exists.
+
+
+* **************************************************************
+* P0000 - collect dates (time dominant)
+* **************************************************************
+  LOOP AT syhr_p0000_proc ASSIGNING <syhr_p0000_proc_wa>.
+    IF <syhr_p0000_proc_wa>-begda < syhr_evaluation_begda.
+      COLLECT syhr_evaluation_begda INTO syhr_dominant_begdas.
+    ELSE.
+      COLLECT <syhr_p0000_proc_wa>-begda INTO syhr_dominant_begdas.
+    ENDIF.
+
+    IF <syhr_p0000_proc_wa>-endda > syhr_evaluation_endda.
+      COLLECT syhr_evaluation_endda INTO syhr_dominant_enddas.
+    ELSE.
+      COLLECT <syhr_p0000_proc_wa>-endda INTO syhr_dominant_enddas.
+    ENDIF.
+  ENDLOOP.
+
+
+* **************************************************************
+* P0001 - collect dates (time dominant)
+* **************************************************************
+  LOOP AT syhr_p0001_proc ASSIGNING <syhr_p0001_proc_wa>.
+    IF <syhr_p0001_proc_wa>-begda < syhr_evaluation_begda.
+      COLLECT syhr_evaluation_begda INTO syhr_dominant_begdas.
+    ELSE.
+      COLLECT <syhr_p0001_proc_wa>-begda INTO syhr_dominant_begdas.
+    ENDIF.
+
+    IF <syhr_p0001_proc_wa>-endda > syhr_evaluation_endda.
+      COLLECT syhr_evaluation_endda INTO syhr_dominant_enddas.
+    ELSE.
+      COLLECT <syhr_p0001_proc_wa>-endda INTO syhr_dominant_enddas.
+    ENDIF.
+  ENDLOOP.
+
+
+* **************************************************************
+* P0185 - collect dates (time sensitive)
+* **************************************************************
+  LOOP AT syhr_p0185_proc ASSIGNING <syhr_p0185_proc_wa>.
+    syhr_time_sensitive_dat_exists = 'X'.
+    IF <syhr_p0185_proc_wa>-begda < syhr_lowest_sensitive_begda.
+      syhr_lowest_sensitive_begda = <syhr_p0185_proc_wa>-begda.
+    ENDIF.
+
+    IF <syhr_p0185_proc_wa>-endda > syhr_highest_sensitive_endda.
+      syhr_highest_sensitive_endda = <syhr_p0185_proc_wa>-endda.
+    ENDIF.
+
+    IF <syhr_p0185_proc_wa>-endda < syhr_lowest_sensitive_endda.
+      syhr_lowest_sensitive_endda = <syhr_p0185_proc_wa>-endda.
+    ENDIF.
+
+    IF <syhr_p0185_proc_wa>-begda > syhr_highest_sensitive_begda.
+      syhr_highest_sensitive_begda = <syhr_p0185_proc_wa>-begda.
+    ENDIF.
+  ENDLOOP.
+
+
+* **************************************************************
+* adjust BEGDA's and ENDDA's
+* **************************************************************
+  SORT syhr_dominant_begdas ASCENDING.
+  SORT syhr_dominant_enddas ASCENDING.
+  READ TABLE syhr_dominant_begdas
+             INTO syhr_lowest_dominant_begda
+             INDEX 1.
+  IF sy-subrc <> 0.
+*   no time dominant records
+    IF syhr_time_sensitive_dat_exists = 'X'.
+*     time sensitive records exist
+      APPEND syhr_lowest_sensitive_begda TO syhr_dominant_begdas.
+      APPEND syhr_highest_sensitive_endda TO syhr_dominant_enddas.
+    ELSEIF syhr_time_indep_dat_exists = 'X'.
+*     time independent records exist
+      APPEND syhr_evaluation_begda TO syhr_dominant_begdas.
+      APPEND syhr_evaluation_endda TO syhr_dominant_enddas.
+    ELSE.
+*     no records at all -> create no splits -> no processing
+    ENDIF.
+  ELSE.
+
+    DESCRIBE TABLE syhr_dominant_enddas LINES syhr_lines_num.
+    READ TABLE syhr_dominant_enddas
+               INTO syhr_highest_dominant_endda
+               INDEX syhr_lines_num.
+
+    IF syhr_lowest_sensitive_endda
+         < syhr_lowest_dominant_begda.
+      INSERT syhr_lowest_sensitive_endda
+                             INTO syhr_dominant_begdas INDEX 1.
+
+    ENDIF.
+    IF syhr_highest_sensitive_begda
+         > syhr_highest_dominant_endda.
+      APPEND syhr_highest_sensitive_begda TO syhr_dominant_enddas.
+    ENDIF.
+
+  ENDIF.
+
+
+* **************************************************************
+* calculate splits
+* **************************************************************
+  PERFORM syhr_calc_splits USING syhr_dominant_begdas
+                                 syhr_dominant_enddas
+                           CHANGING syhr_splits.
+
+* **************************************************************
+* data processing
+* **************************************************************
+  CLEAR syhr_lg_bl00[].
+
+  LOOP AT syhr_splits INTO syhr_splits_wa.
+
+
+
+*   ************************************************************
+*   P0000 - inner loop
+*   ************************************************************
+    syhr_p0000_index = 1.
+    CLEAR syhr_p0000_no_data.
+    DO.
+      LOOP AT syhr_p0000_proc INTO syhr_p0000_proc_wa
+              FROM syhr_p0000_index
+              WHERE begda <= syhr_splits_wa-endda
+                AND endda >= syhr_splits_wa-begda .
+        syhr_p0000_index = sy-tabix + 1.
+        EXIT.
+      ENDLOOP.
+
+      IF sy-subrc <> 0. "no (more) records for current split
+*       check, if existing/initial record was already processed
+        IF ( syhr_p0000_no_data = 'X' ) OR "empty rec. processed
+           ( syhr_p0000_index > 1 ).       "existing rec. processed
+          EXIT.
+        ENDIF.
+*       if sel-option specified -> no processing of empty record
+        IF ( NOT sp$00001[] IS INITIAL ) OR
+           ( NOT sp$00002[] IS INITIAL ) OR
+           ( NOT sp$00003[] IS INITIAL ) OR
+           ( NOT sp$00004[] IS INITIAL ) OR
+           ( NOT sp$00005[] IS INITIAL ) .
+          EXIT. "no processing of this split
+        ENDIF.
+
+*       process empty record
+        CLEAR syhr_p0000_proc_wa.
+        syhr_p0000_proc_wa-object = syhr_object.
+        syhr_p0000_proc_wa-p0000-pernr = syhr_object-objid.
+        syhr_p0000_no_data = 'X'.
+      ENDIF.
+
+*     restore values already known/calculated in upper loop
+      p0000-pernr = syhr_p0000_proc_wa-p0000-pernr.
+      p0000-massn = syhr_p0000_proc_wa-p0000-massn.
+      text_p0000_massn = syhr_p0000_proc_wa-text_p0000_massn.
+      p0000-massg = syhr_p0000_proc_wa-p0000-massg.
+      text_p0000_massg = syhr_p0000_proc_wa-text_p0000_massg.
+      p0000-begda = syhr_p0000_proc_wa-p0000-begda.
+      p0000-endda = syhr_p0000_proc_wa-p0000-endda.
+      p0000-stat2 = syhr_p0000_proc_wa-p0000-stat2.
+      text_p0000_stat2 = syhr_p0000_proc_wa-text_p0000_stat2.
+      p0000-aedtm = syhr_p0000_proc_wa-p0000-aedtm.
+      p0000-uname = syhr_p0000_proc_wa-p0000-uname.
+
+
+*   ************************************************************
+*   P0185 - inner loop
+*   ************************************************************
+      syhr_p0185_index = 1.
+      CLEAR syhr_p0185_no_data.
+      DO.
+        LOOP AT syhr_p0185_proc INTO syhr_p0185_proc_wa
+                FROM syhr_p0185_index
+                WHERE begda <= syhr_splits_wa-endda
+                  AND endda >= syhr_splits_wa-begda .
+          syhr_p0185_index = sy-tabix + 1.
+          EXIT.
+        ENDLOOP.
+
+        IF sy-subrc <> 0. "no (more) records for current split
+*       check, if existing/initial record was already processed
+          IF ( syhr_p0185_no_data = 'X' ) OR "empty rec. processed
+             ( syhr_p0185_index > 1 ).       "existing rec. processed
+            EXIT.
+          ENDIF.
+*       if sel-option specified -> no processing of empty record
+          IF ( NOT sp$00007[] IS INITIAL ) .
+            EXIT. "no processing of this split
+          ENDIF.
+
+*       process empty record
+          CLEAR syhr_p0185_proc_wa.
+          syhr_p0185_proc_wa-object = syhr_object.
+          syhr_p0185_proc_wa-p0185-pernr = syhr_object-objid.
+          syhr_p0185_no_data = 'X'.
+        ENDIF.
+
+*     restore values already known/calculated in upper loop
+        p0185-icnum = syhr_p0185_proc_wa-p0185-icnum.
+
+
+*   ************************************************************
+*   P0001 - inner loop
+*   ************************************************************
+        syhr_p0001_index = 1.
+        CLEAR syhr_p0001_no_data.
+        DO.
+          LOOP AT syhr_p0001_proc INTO syhr_p0001_proc_wa
+                  FROM syhr_p0001_index
+                  WHERE begda <= syhr_splits_wa-endda
+                    AND endda >= syhr_splits_wa-begda .
+            syhr_p0001_index = sy-tabix + 1.
+            EXIT.
+          ENDLOOP.
+
+          IF sy-subrc <> 0. "no (more) records for current split
+*       check, if existing/initial record was already processed
+            IF ( syhr_p0001_no_data = 'X' ) OR "empty rec. processed
+               ( syhr_p0001_index > 1 ).       "existing rec. processed
+              EXIT.
+            ENDIF.
+*       if sel-option specified -> no processing of empty record
+            IF ( NOT sp$00006[] IS INITIAL ) .
+              EXIT. "no processing of this split
+            ENDIF.
+
+*       process empty record
+            CLEAR syhr_p0001_proc_wa.
+            syhr_p0001_proc_wa-object = syhr_object.
+            syhr_p0001_proc_wa-p0001-pernr = syhr_object-objid.
+            syhr_p0001_no_data = 'X'.
+          ENDIF.
+
+*     restore values already known/calculated in upper loop
+          p0001-ename = syhr_p0001_proc_wa-p0001-ename.
+          p0001-bukrs = syhr_p0001_proc_wa-p0001-bukrs.
+          text_p0001_bukrs = syhr_p0001_proc_wa-text_p0001_bukrs.
+          p0001-werks = syhr_p0001_proc_wa-p0001-werks.
+          text_p0001_werks = syhr_p0001_proc_wa-text_p0001_werks.
+          p0001-btrtl = syhr_p0001_proc_wa-p0001-btrtl.
+          text_p0001_btrtl = syhr_p0001_proc_wa-text_p0001_btrtl.
+          p0001-persg = syhr_p0001_proc_wa-p0001-persg.
+          text_p0001_persg = syhr_p0001_proc_wa-text_p0001_persg.
+          p0001-persk = syhr_p0001_proc_wa-p0001-persk.
+          text_p0001_persk = syhr_p0001_proc_wa-text_p0001_persk.
+          p0001-vdsk1 = syhr_p0001_proc_wa-p0001-vdsk1.
+          text_p0001_vdsk1 = syhr_p0001_proc_wa-text_p0001_vdsk1.
+          p0001-gsber = syhr_p0001_proc_wa-p0001-gsber.
+          text_p0001_gsber = syhr_p0001_proc_wa-text_p0001_gsber.
+          p0001-abkrs = syhr_p0001_proc_wa-p0001-abkrs.
+          text_p0001_abkrs = syhr_p0001_proc_wa-text_p0001_abkrs.
+          p0001-ansvh = syhr_p0001_proc_wa-p0001-ansvh.
+          text_p0001_ansvh = syhr_p0001_proc_wa-text_p0001_ansvh.
+          p0001-orgeh = syhr_p0001_proc_wa-p0001-orgeh.
+          text_p0001_orgeh = syhr_p0001_proc_wa-text_p0001_orgeh.
+          p0001-plans = syhr_p0001_proc_wa-p0001-plans.
+          text_p0001_plans = syhr_p0001_proc_wa-text_p0001_plans.
+          p0001-zzayv = syhr_p0001_proc_wa-p0001-zzayv.
+
+* **************************************************************
+* basis: calculation of add. tables, fields, structures, etc.
+* **************************************************************
+
+* ******************** basis: calculate BANCO
+          SELECT SINGLE * FROM  pa0009
+                          WHERE pernr EQ p0000-pernr AND
+                                endda GE sy-datum    AND
+                                begda LE sy-datum.
+          IF sy-subrc = 0.
+            banco = pa0009-bankl.
+          ELSE.
+            CLEAR: banco.
+          ENDIF.
+
+* ******************** basis: calculate BANKN
+          SELECT SINGLE * FROM  pa0009
+                          WHERE pernr EQ p0000-pernr AND
+                                endda GE sy-datum    AND
+                                begda LE sy-datum.
+          IF sy-subrc = 0.
+            bankn = pa0009-bankn.
+          ELSE.
+            CLEAR: bankn.
+          ENDIF.
+
+* ******************** basis: calculate FCHING
+          SELECT SINGLE * FROM  pa0041
+                          WHERE pernr EQ p0000-pernr AND
+                                endda GE sy-datum    AND
+                                begda LE sy-datum.
+          IF sy-subrc EQ 0.
+            IF pa0041-dar01 = '01'.
+              fching = pa0041-dat01.
+            ELSEIF pa0041-dar02 = '01'.
+              fching = pa0041-dat02.
+            ELSEIF pa0041-dar03 = '01'.
+              fching = pa0041-dat03.
+            ELSEIF pa0041-dar04 = '01'.
+              fching = pa0041-dat04.
+            ELSEIF pa0041-dar05 = '01'.
+              fching = pa0041-dat05.
+            ELSEIF pa0041-dar06 = '01'.
+              fching = pa0041-dat06.
+            ENDIF.
+          ELSE.
+            CLEAR fching.
+          ENDIF.
+
+* ******************** basis: calculate NOMBANK
+          CLEAR nombank.
+          SELECT SINGLE * FROM  bnka
+                          WHERE banks EQ 'VE '        AND
+                                bankl EQ pa0009-bankl.
+          IF sy-subrc EQ 0.
+            nombank = bnka-banka.
+          ELSE.
+            CLEAR nombank.
+          ENDIF.
+
+* ******************** basis: calculate FIN_CONTRA
+          SELECT * FROM  pa0019
+                   WHERE pernr = p0000-pernr AND
+                         tmart IN rtmart
+                    ORDER BY endda DESCENDING.
+            EXIT.
+          ENDSELECT.
+          IF sy-subrc = 0.
+            fin_contra = pa0019-termn.
+          ELSE.
+            CLEAR fin_contra.
+          ENDIF.
+
+* ******************** basis: calculate ZZAYV_TEXT
+          SELECT SINGLE * FROM  z9cdv
+                          WHERE zzayv = p0001-zzayv.
+          IF sy-subrc = 0.
+            zzayv_text = z9cdv-texto.
+          ELSE.
+            CLEAR zzayv_text.
+          ENDIF.
+
+* ******************** basis: calculate CANDI
+          SELECT SINGLE * FROM  pb0185
+                          WHERE icnum = p0185-icnum AND
+                                endda GE sy-datum   AND
+                                begda LE sy-datum.
+          IF sy-subrc = 0.
+            candi = pb0185-pernr.
+          ELSE.
+            CLEAR candi.
+          ENDIF.
+* ********************************************** basis ... end *
+
+
+
+*     **********************************************************
+*     linegroup BL00 - store values
+*     **********************************************************
+          CLEAR syhr_lg_bl00_wa.
+          syhr_lg_bl00_wa-p0000_pernr = p0000-pernr.
+          syhr_lg_bl00_wa-p0185_icnum = p0185-icnum.
+          syhr_lg_bl00_wa-p0001_ename = p0001-ename.
+          syhr_lg_bl00_wa-p0000_massn = p0000-massn.
+          syhr_lg_bl00_wa-text_p0000_massn = text_p0000_massn.
+          syhr_lg_bl00_wa-p0000_massg = p0000-massg.
+          syhr_lg_bl00_wa-text_p0000_massg = text_p0000_massg.
+          syhr_lg_bl00_wa-p0000_begda = p0000-begda.
+          syhr_lg_bl00_wa-p0000_endda = p0000-endda.
+          syhr_lg_bl00_wa-p0001_bukrs = p0001-bukrs.
+          syhr_lg_bl00_wa-text_p0001_bukrs = text_p0001_bukrs.
+          syhr_lg_bl00_wa-p0001_werks = p0001-werks.
+          syhr_lg_bl00_wa-text_p0001_werks = text_p0001_werks.
+          syhr_lg_bl00_wa-p0001_btrtl = p0001-btrtl.
+          syhr_lg_bl00_wa-text_p0001_btrtl = text_p0001_btrtl.
+          syhr_lg_bl00_wa-p0001_persg = p0001-persg.
+          syhr_lg_bl00_wa-text_p0001_persg = text_p0001_persg.
+          syhr_lg_bl00_wa-p0001_persk = p0001-persk.
+          syhr_lg_bl00_wa-text_p0001_persk = text_p0001_persk.
+          syhr_lg_bl00_wa-p0000_stat2 = p0000-stat2.
+          syhr_lg_bl00_wa-text_p0000_stat2 = text_p0000_stat2.
+          syhr_lg_bl00_wa-p0001_vdsk1 = p0001-vdsk1.
+          syhr_lg_bl00_wa-text_p0001_vdsk1 = text_p0001_vdsk1.
+          syhr_lg_bl00_wa-p0001_gsber = p0001-gsber.
+          syhr_lg_bl00_wa-text_p0001_gsber = text_p0001_gsber.
+          syhr_lg_bl00_wa-p0001_abkrs = p0001-abkrs.
+          syhr_lg_bl00_wa-text_p0001_abkrs = text_p0001_abkrs.
+          syhr_lg_bl00_wa-p0001_ansvh = p0001-ansvh.
+          syhr_lg_bl00_wa-text_p0001_ansvh = text_p0001_ansvh.
+          syhr_lg_bl00_wa-p0001_orgeh = p0001-orgeh.
+          syhr_lg_bl00_wa-text_p0001_orgeh = text_p0001_orgeh.
+          syhr_lg_bl00_wa-p0001_plans = p0001-plans.
+          syhr_lg_bl00_wa-text_p0001_plans = text_p0001_plans.
+          syhr_lg_bl00_wa-p0001_zzayv = p0001-zzayv.
+          syhr_lg_bl00_wa-zzayv_text = zzayv_text.
+          syhr_lg_bl00_wa-candi = candi.
+          syhr_lg_bl00_wa-fching = fching.
+          syhr_lg_bl00_wa-fin_contra = fin_contra.
+          syhr_lg_bl00_wa-p0000_aedtm = p0000-aedtm.
+          syhr_lg_bl00_wa-p0000_uname = p0000-uname.
+          syhr_lg_bl00_wa-banco = banco.
+          syhr_lg_bl00_wa-nombank = nombank.
+          syhr_lg_bl00_wa-bankn = bankn.
+          IF NOT syhr_lg_bl00_wa IS INITIAL.
+*       prevent duplicate output lines
+            READ TABLE syhr_lg_bl00 TRANSPORTING NO FIELDS
+                       WITH KEY syhr_lg_bl00_wa.
+            IF sy-subrc <> 0.
+              APPEND syhr_lg_bl00_wa TO syhr_lg_bl00.
+            ENDIF.
+          ENDIF.
+
+
+        ENDDO.
+
+
+      ENDDO.
+
+
+    ENDDO.
+
+  ENDLOOP.
+
+  ADD 1 TO %count-p0000.
+
+
+* **********************************************************
+* linegroup BL00 - fill extract
+* **********************************************************
+  lnn_count = 0.
+  syhr_lg_bl00_dependence_ok = 'X'.
+  IF syhr_lg_bl00_dependence_ok = 'X'.
+    LOOP AT syhr_lg_bl00 INTO syhr_lg_bl00_wa.
+      p0000-pernr = syhr_lg_bl00_wa-p0000_pernr.
+      p0185-icnum = syhr_lg_bl00_wa-p0185_icnum.
+      p0001-ename = syhr_lg_bl00_wa-p0001_ename.
+      p0000-massn = syhr_lg_bl00_wa-p0000_massn.
+      text_p0000_massn = syhr_lg_bl00_wa-text_p0000_massn.
+      p0000-massg = syhr_lg_bl00_wa-p0000_massg.
+      text_p0000_massg = syhr_lg_bl00_wa-text_p0000_massg.
+      p0000-begda = syhr_lg_bl00_wa-p0000_begda.
+      p0000-endda = syhr_lg_bl00_wa-p0000_endda.
+      p0001-bukrs = syhr_lg_bl00_wa-p0001_bukrs.
+      text_p0001_bukrs = syhr_lg_bl00_wa-text_p0001_bukrs.
+      p0001-werks = syhr_lg_bl00_wa-p0001_werks.
+      text_p0001_werks = syhr_lg_bl00_wa-text_p0001_werks.
+      p0001-btrtl = syhr_lg_bl00_wa-p0001_btrtl.
+      text_p0001_btrtl = syhr_lg_bl00_wa-text_p0001_btrtl.
+      p0001-persg = syhr_lg_bl00_wa-p0001_persg.
+      text_p0001_persg = syhr_lg_bl00_wa-text_p0001_persg.
+      p0001-persk = syhr_lg_bl00_wa-p0001_persk.
+      text_p0001_persk = syhr_lg_bl00_wa-text_p0001_persk.
+      p0000-stat2 = syhr_lg_bl00_wa-p0000_stat2.
+      text_p0000_stat2 = syhr_lg_bl00_wa-text_p0000_stat2.
+      p0001-vdsk1 = syhr_lg_bl00_wa-p0001_vdsk1.
+      text_p0001_vdsk1 = syhr_lg_bl00_wa-text_p0001_vdsk1.
+      p0001-gsber = syhr_lg_bl00_wa-p0001_gsber.
+      text_p0001_gsber = syhr_lg_bl00_wa-text_p0001_gsber.
+      p0001-abkrs = syhr_lg_bl00_wa-p0001_abkrs.
+      text_p0001_abkrs = syhr_lg_bl00_wa-text_p0001_abkrs.
+      p0001-ansvh = syhr_lg_bl00_wa-p0001_ansvh.
+      text_p0001_ansvh = syhr_lg_bl00_wa-text_p0001_ansvh.
+      p0001-orgeh = syhr_lg_bl00_wa-p0001_orgeh.
+      text_p0001_orgeh = syhr_lg_bl00_wa-text_p0001_orgeh.
+      p0001-plans = syhr_lg_bl00_wa-p0001_plans.
+      text_p0001_plans = syhr_lg_bl00_wa-text_p0001_plans.
+      p0001-zzayv = syhr_lg_bl00_wa-p0001_zzayv.
+      zzayv_text = syhr_lg_bl00_wa-zzayv_text.
+      candi = syhr_lg_bl00_wa-candi.
+      fching = syhr_lg_bl00_wa-fching.
+      fin_contra = syhr_lg_bl00_wa-fin_contra.
+      p0000-aedtm = syhr_lg_bl00_wa-p0000_aedtm.
+      p0000-uname = syhr_lg_bl00_wa-p0000_uname.
+      banco = syhr_lg_bl00_wa-banco.
+      nombank = syhr_lg_bl00_wa-nombank.
+      bankn = syhr_lg_bl00_wa-bankn.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg01.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg02.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg03.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg04.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg05.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg06.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg07.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg08.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg09.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg10.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg11.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg12.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg13.
+      %linr-p0000 = '00'.
+      ADD 1 TO lnn_count.
+      UNPACK lnn_count TO %line-p0000.
+      EXTRACT %fg14.
+    ENDLOOP.
+  ENDIF.
+  %linr-p0000 = '99'.
+
+END-OF-SELECTION.
+  SORT AS TEXT.
+  %diact = space.
+  %batch = sy-batch.
+  IF %batch <> space.
+    IF %eis <> space.
+      %diact = 'E'.
+      IF %eisprotocol = space.
+        NEW-PAGE PRINT ON DESTINATION 'NULL' NO DIALOG
+                 LINE-SIZE 0084 LINE-COUNT 0065.
+      ELSE.
+        NEW-PAGE PRINT ON NO DIALOG
+                 PARAMETERS %init_pri_params.
+      ENDIF.
+    ENDIF.
+    IF %priv <> space.
+      %diact = 'P'.
+      NEW-PAGE PRINT ON DESTINATION 'NULL' NO DIALOG
+               LINE-SIZE 0084 LINE-COUNT 0065.
+    ENDIF.
+    IF %alv <> space.
+      %diact = 'V'.
+      %alv_layout = %alvl.
+      NEW-PAGE PRINT ON DESTINATION 'NULL' NO DIALOG
+               LINE-SIZE 0084 LINE-COUNT 0065.
+    ENDIF.
+    IF %save <> space.
+      %diact = 'S'.
+      NEW-PAGE PRINT ON DESTINATION 'NULL' NO DIALOG
+               LINE-SIZE 0084 LINE-COUNT 0065.
+    ENDIF.
+  ELSEIF %called_by_www <> space.
+    %diact = space.
+  ELSEIF %called_by_www_alv <> space.
+    %diact = 'V'.
+  ELSE.
+    PERFORM init_print_params(rsaqexce).
+    IF %save  <> space. %diact = 'S'. ENDIF.
+    IF %priv  <> space. %diact = 'P'. ENDIF.
+    IF %xint  <> space. %diact = 'I'. ENDIF.
+    IF %tview <> space. %diact = 'T'. ENDIF.
+    IF %alv   <> space. %diact = 'V'. ENDIF.
+    IF %down  <> space. %diact = 'D'. ENDIF.
+    IF %eis   <> space. %diact = 'E'. ENDIF.
+    IF %graph <> space. %diact = 'G'. ENDIF.
+    IF %excel <> space. %diact = 'X'. ENDIF.
+    IF %text  <> space. %diact = 'W'. ENDIF.
+    IF %abc   <> space. %diact = 'A'. ENDIF.
+    IF %diact <> space AND %diact <> 'S' AND %diact <> 'W'.
+      NEW-PAGE PRINT ON DESTINATION 'NULL' NO DIALOG
+               LINE-SIZE 0084 LINE-COUNT 0065.
+    ENDIF.
+    %pathname = %path.
+    IF %diact = 'I'.
+      %functionkey = %xintk.
+    ENDIF.
+    IF %diact = 'V'.
+      %alv_layout = %alvl.
+    ENDIF.
+  ENDIF.
+  FREE MEMORY ID 'AQLISTDATA'.
+  IF %memmode <> space.
+    IF %batch <> space.
+      NEW-PAGE PRINT ON DESTINATION 'NULL' NO DIALOG
+               LINE-SIZE 0084 LINE-COUNT 0065.
+    ENDIF.
+    %diact = '1'.
+  ENDIF.
+  %titel = ' '.
+  IF sy-subty O %prflag AND %titel = space.
+    NEW-PAGE WITH-TITLE.
+  ENDIF.
+  %tvsize = 0200.
+  %pline = 1.
+  %pzgr  = 1.
+  %first = 'X'.
+  PERFORM %output.
+  %first = space.
+  IF %diact <> space AND %diact <> 'S'.
+    IF %batch = space.
+      NEW-PAGE PRINT OFF.
+      IF NOT ( %diact = 'V' AND %ucomm = 'PRIN' ).
+        NEW-PAGE NO-HEADING NO-TITLE.
+        WRITE space.
+      ENDIF.
+    ENDIF.
+  ELSE.
+    PERFORM pf-status(rsaqexce) USING 'XXX   '.
+  ENDIF.
+  CLEAR: %tab, %line, %cont.
+  IF %data_selected = space.
+    IF %diact = '1'.
+      EXPORT empty FROM %empty TO MEMORY ID 'AQLISTDATA'.
+      LEAVE.
+    ELSE.
+      IF %batch = space AND
+         %called_by_www = space AND
+         %called_by_www_alv = space.
+        MESSAGE s260(aq).
+        LEAVE LIST-PROCESSING.
+      ELSE.
+        IF %called_by_www_alv = space.
+          %diact = space.
+        ENDIF.
+      ENDIF.
+    ENDIF.
+  ENDIF.
+  IF %diact = 'S'.
+    PERFORM %save_list.
+    LEAVE LIST-PROCESSING.
+  ENDIF.
+  IF %diact = 'V' AND %batch <> space.
+    NEW-PAGE PRINT OFF.
+    PERFORM set_print_params(rsaqexce).
+    PERFORM %download USING 'ALV'.
+    LEAVE.
+  ENDIF.
+  IF %diact = 'V' AND %called_by_www_alv <> space.
+    PERFORM %download USING 'ALV'.
+    LEAVE.
+  ENDIF.
+  IF %diact = 'V' AND %ucomm = 'PRIN'.
+    NEW-PAGE PRINT OFF.
+    PERFORM set_print_params(rsaqexce).
+    PERFORM %download USING 'ALV'.
+    LEAVE LIST-PROCESSING.
+  ENDIF.
+  IF %diact = 'P' AND %batch <> space.
+    PERFORM %download USING '+DAT'.
+    LEAVE LIST-PROCESSING.
+  ENDIF.
+  IF %diact = 'E' AND %batch <> space.
+    PERFORM %download USING 'EIS'.
+    LEAVE LIST-PROCESSING.
+  ENDIF.
+  IF %diact = '1'.
+    PERFORM %download USING '+MEM'.
+    LEAVE.
+  ENDIF.
+  IF %diact = 'X'.
+    SET USER-COMMAND 'XXL'.
+  ELSEIF %diact = 'W'.
+    SET USER-COMMAND 'TEXT'.
+  ELSEIF %diact = 'V'.
+    SET USER-COMMAND 'ALV'.
+  ELSEIF %diact = 'T'.
+    SET USER-COMMAND 'VIEW'.
+  ELSEIF %diact = 'G'.
+    SET USER-COMMAND 'GRAF'.
+  ELSEIF %diact = 'A'.
+    SET USER-COMMAND 'ABCA'.
+  ELSEIF %diact = 'E'.
+    SET USER-COMMAND 'EIS'.
+  ELSEIF %diact = 'D'.
+    SET USER-COMMAND 'DOWN'.
+  ELSEIF %diact = 'I'.
+    SET USER-COMMAND 'XINT'.
+  ELSEIF %diact = 'P'.
+    SET USER-COMMAND '+DAT'.
+  ENDIF.
+
+TOP-OF-PAGE.
+  PERFORM %top-of-page.
+
+END-OF-PAGE.
+  PERFORM page_foot(rsaqexce).
+  PERFORM %save_page.
+
+TOP-OF-PAGE DURING LINE-SELECTION.
+  PERFORM %top-of-page.
+
+AT USER-COMMAND.
+  CASE sy-ucomm.
+    WHEN 'EXIT'.
+      LEAVE PROGRAM.
+    WHEN 'RETN'.
+      PERFORM return(rsaqexce).
+    WHEN 'CANC'.
+      PERFORM return(rsaqexce).
+    WHEN 'WEIT'.
+      PERFORM return(rsaqexce).
+    WHEN 'INHA'.
+      PERFORM catalogue(rsaqexce).
+    WHEN 'AUSL'.
+      PERFORM pickup(rsaqexce).
+    WHEN 'AUSW'.
+      PERFORM pickup(rsaqexce).
+    WHEN 'RCAA'.
+      PERFORM rchain(rsaqbrst).
+    WHEN 'RCAL'.
+      PERFORM rcall(rsaqbrst).
+    WHEN 'VGLI'.
+      PERFORM change(rsaqexce).
+    WHEN 'VGLE'.
+      PERFORM change(rsaqexce).
+    WHEN 'TOTO'.
+      PERFORM change(rsaqexce).
+    WHEN 'VSTA'.
+      PERFORM change(rsaqexce).
+    WHEN 'VSTE'.
+      PERFORM return(rsaqexce).
+    WHEN 'SAVL'.
+      PERFORM %save_list.
+    WHEN 'ODRU'.
+      PERFORM print_list(rsaqexce).
+    WHEN 'COPA'.
+      PERFORM print_cover_page(rsaqexce).
+    WHEN 'TEXT'.
+      PERFORM %download USING 'TEXT'.
+    WHEN 'ALV'.
+      PERFORM %download USING 'ALV'.
+    WHEN 'VIEW'.
+      PERFORM %view.
+    WHEN 'XXL'.
+      PERFORM %download USING 'XXL'.
+    WHEN 'GRAF'.
+      PERFORM %download USING 'GRAF'.
+    WHEN 'ABCA'.
+      PERFORM %download USING 'ABCA'.
+    WHEN 'EIS'.
+      PERFORM %download USING 'EIS'.
+    WHEN 'DOWN'.
+      PERFORM %download USING 'DOWN'.
+    WHEN 'XINT'.
+      PERFORM %download USING 'XINT'.
+    WHEN '+DAT'.
+      PERFORM %download USING '+DAT'.
+  ENDCASE.
+  CLEAR: %cline, %zgr.
+  CLEAR: %tab, %line, %cont.
+  IF %diact <> space.
+    LEAVE LIST-PROCESSING.
+  ENDIF.
+
+
+*---------------------------------------------------------------------*
+*       FORM %COMP_LDESC                                              *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %comp_ldesc.
+
+  REFRESH %ldesc.
+  REFRESH %gdesc.
+  PERFORM ldesc(rsaqexce) USING 'G00010000X008       00  01'
+    text-a00 text-b00 text-h00 'P0000-PERNR' p0000-pernr 'P0000-PERNR'.
+  PERFORM ldesc(rsaqexce) USING 'G00020000X012       00  03'
+    text-a01 text-b01 text-h02 'P0185-ICNUM' p0185-icnum 'P0185-ICNUM'.
+  PERFORM ldesc(rsaqexce) USING 'G00030000X040       00  02'
+    text-a02 text-b02 text-h01 'P0001-ENAME' p0001-ename 'P0001-ENAME'.
+  PERFORM ldesc(rsaqexce) USING 'G00040000X002       00  01'
+    text-a03 text-b03 text-h00 'P0000-MASSN' p0000-massn 'P0000-MASSN'.
+  PERFORM ldesc(rsaqexce) USING 'G00051000X030       00  01'
+    text-a04 text-b04 text-h00 'TEXT_P0000_MASSN' text_p0000_massn
+    'TEXT_P0000_MASSN'.
+  PERFORM ldesc(rsaqexce) USING 'G00061000X002       00  01'
+    text-a05 text-b05 text-h00 'P0000-MASSG' p0000-massg 'P0000-MASSG'.
+  PERFORM ldesc(rsaqexce) USING 'G00071000X030       00  01'
+    text-a06 text-b06 text-h00 'TEXT_P0000_MASSG' text_p0000_massg
+    'TEXT_P0000_MASSG'.
+  PERFORM ldesc(rsaqexce) USING 'G00081000X010       00  01'
+    text-a07 text-b07 text-h00 'P0000-BEGDA' p0000-begda 'P0000-BEGDA'.
+  PERFORM ldesc(rsaqexce) USING 'G00092000X010       00  01'
+    text-a08 text-b08 text-h00 'P0000-ENDDA' p0000-endda 'P0000-ENDDA'.
+  PERFORM ldesc(rsaqexce) USING 'G00102000X004       00  02'
+    text-a09 text-b09 text-h01 'P0001-BUKRS' p0001-bukrs 'P0001-BUKRS'.
+  PERFORM ldesc(rsaqexce) USING 'G00113000X025       00  02'
+    text-a10 text-b10 text-h01 'TEXT_P0001_BUKRS' text_p0001_bukrs
+    'TEXT_P0001_BUKRS'.
+  PERFORM ldesc(rsaqexce) USING 'G00123000X004       00  02'
+    text-a11 text-b11 text-h01 'P0001-WERKS' p0001-werks 'P0001-WERKS'.
+  PERFORM ldesc(rsaqexce) USING 'G00133000X030       00  02'
+    text-a12 text-b12 text-h01 'TEXT_P0001_WERKS' text_p0001_werks
+    'TEXT_P0001_WERKS'.
+  PERFORM ldesc(rsaqexce) USING 'G00143000X004       00  02'
+    text-a13 text-b13 text-h01 'P0001-BTRTL' p0001-btrtl 'P0001-BTRTL'.
+  PERFORM ldesc(rsaqexce) USING 'G00154000X015       00  02'
+    text-a14 text-b14 text-h01 'TEXT_P0001_BTRTL' text_p0001_btrtl
+    'TEXT_P0001_BTRTL'.
+  PERFORM ldesc(rsaqexce) USING 'G00164000X001       00  02'
+    text-a15 text-b15 text-h01 'P0001-PERSG' p0001-persg 'P0001-PERSG'.
+  PERFORM ldesc(rsaqexce) USING 'G00174000X020       00  02'
+    text-a16 text-b16 text-h01 'TEXT_P0001_PERSG' text_p0001_persg
+    'TEXT_P0001_PERSG'.
+  PERFORM ldesc(rsaqexce) USING 'G00184000X002       00  02'
+    text-a17 text-b17 text-h01 'P0001-PERSK' p0001-persk 'P0001-PERSK'.
+  PERFORM ldesc(rsaqexce) USING 'G00194000X020       00  02'
+    text-a18 text-b18 text-h01 'TEXT_P0001_PERSK' text_p0001_persk
+    'TEXT_P0001_PERSK'.
+  PERFORM ldesc(rsaqexce) USING 'G00204000X008       00  01'
+    text-a19 text-b19 text-h00 'P0000-STAT2' p0000-stat2 'P0000-STAT2'.
+  PERFORM ldesc(rsaqexce) USING 'G00215000X040       00  01'
+    text-a20 text-b20 text-h00 'TEXT_P0000_STAT2' text_p0000_stat2
+    'TEXT_P0000_STAT2'.
+  PERFORM ldesc(rsaqexce) USING 'G00226000X014       00  02'
+    text-a21 text-b21 text-h01 'P0001-VDSK1' p0001-vdsk1 'P0001-VDSK1'.
+  PERFORM ldesc(rsaqexce) USING 'G00237000X040       00  02'
+    text-a22 text-b22 text-h01 'TEXT_P0001_VDSK1' text_p0001_vdsk1
+    'TEXT_P0001_VDSK1'.
+  PERFORM ldesc(rsaqexce) USING 'G00247000X004       00  02'
+    text-a23 text-b23 text-h01 'P0001-GSBER' p0001-gsber 'P0001-GSBER'.
+  PERFORM ldesc(rsaqexce) USING 'G00257000X030       00  02'
+    text-a24 text-b24 text-h01 'TEXT_P0001_GSBER' text_p0001_gsber
+    'TEXT_P0001_GSBER'.
+  PERFORM ldesc(rsaqexce) USING 'G00267000X002       00  02'
+    text-a25 text-b25 text-h01 'P0001-ABKRS' p0001-abkrs 'P0001-ABKRS'.
+  PERFORM ldesc(rsaqexce) USING 'G00278000X020       00  02'
+    text-a26 text-b26 text-h01 'TEXT_P0001_ABKRS' text_p0001_abkrs
+    'TEXT_P0001_ABKRS'.
+  PERFORM ldesc(rsaqexce) USING 'G00288000X002       00  02'
+    text-a27 text-b27 text-h01 'P0001-ANSVH' p0001-ansvh 'P0001-ANSVH'.
+  PERFORM ldesc(rsaqexce) USING 'G00298000X015       00  02'
+    text-a28 text-b28 text-h01 'TEXT_P0001_ANSVH' text_p0001_ansvh
+    'TEXT_P0001_ANSVH'.
+  PERFORM ldesc(rsaqexce) USING 'G00308000X008       00  02'
+    text-a29 text-b29 text-h01 'P0001-ORGEH' p0001-orgeh 'P0001-ORGEH'.
+  PERFORM ldesc(rsaqexce) USING 'G00319000X040       00  02'
+    text-a30 text-b30 text-h01 'TEXT_P0001_ORGEH' text_p0001_orgeh
+    'TEXT_P0001_ORGEH'.
+  PERFORM ldesc(rsaqexce) USING 'G00329000X008       00  02'
+    text-a31 text-b31 text-h01 'P0001-PLANS' p0001-plans 'P0001-PLANS'.
+  PERFORM ldesc(rsaqexce) USING 'G00330000X040       00  02'
+    text-a32 text-b32 text-h01 'TEXT_P0001_PLANS' text_p0001_plans
+    'TEXT_P0001_PLANS'.
+  PERFORM ldesc(rsaqexce) USING 'G00340000X003       00  02'
+    text-a33 text-b33 text-h01 'P0001-ZZAYV' p0001-zzayv 'P0001-ZZAYV'.
+  PERFORM ldesc(rsaqexce) USING 'G00350000X015       00  02'
+    text-a34 text-b34 text-h01 'ZZAYV_TEXT' zzayv_text 'ZZAYV_TEXT'.
+  PERFORM ldesc(rsaqexce) USING 'G00360000X015       00  03'
+    text-a35 text-b35 text-h02 'CANDI' candi 'CANDI'.
+  PERFORM ldesc(rsaqexce) USING 'G00371000X010       00  01'
+    text-a36 text-b36 text-h00 'FCHING' fching 'FCHING'.
+  PERFORM ldesc(rsaqexce) USING 'G00381000X014       00  01'
+    text-a37 text-b37 text-h00 'FIN_CONTRA' fin_contra 'FIN_CONTRA'.
+  PERFORM ldesc(rsaqexce) USING 'G00391000X010       00  01'
+    text-a38 text-b38 text-h00 'P0000-AEDTM' p0000-aedtm 'P0000-AEDTM'.
+  PERFORM ldesc(rsaqexce) USING 'G00401000X012       00  01'
+    text-a39 text-b39 text-h00 'P0000-UNAME' p0000-uname 'P0000-UNAME'.
+  PERFORM ldesc(rsaqexce) USING 'G00412000X015       00  01'
+    text-a40 text-b40 text-h00 'BANCO' banco 'BANCO'.
+  PERFORM ldesc(rsaqexce) USING 'G00422000X060       00  01'
+    text-a41 text-b41 text-h00 'NOMBANK' nombank 'NOMBANK'.
+  PERFORM ldesc(rsaqexce) USING 'G00433000X018       00  01'
+    text-a42 text-b42 text-h00 'BANKN' bankn 'BANKN'.
+  PERFORM gdesc(rsaqexce) USING 'G00' 1 20 ' ' ' ' 'X'.
+
+ENDFORM.                    "%comp_ldesc
+
+*---------------------------------------------------------------------*
+*       FORM %OUTPUT                                                  *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %output.
+
+  DESCRIBE TABLE %prlist LINES %max_prlist.
+  %head = 'AAA'.
+  %keyempty = space.
+  NEW-PAGE.
+  PERFORM %output_gl.
+  PERFORM complete_page(rsaqexce).
+  %head = 'ZZZ'.
+  PERFORM last_ptab_entry(rsaqexce).
+  NEW-PAGE.
+  IF %keyempty <> space.
+    MESSAGE s894(aq).
+  ENDIF.
+
+ENDFORM.                    "%output
+
+
+*---------------------------------------------------------------------*
+*       FORM %TOP-OF-PAGE                                             *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %top-of-page.
+
+  IF sy-ucomm = 'INHA'. EXIT. ENDIF.
+  IF sy-ucomm = 'COPA'. EXIT. ENDIF.
+  IF %head    = space.  EXIT. ENDIF.
+  IF %head = 'DDD'.
+    PERFORM tviewpage(rsaqexce).
+    EXIT.
+  ENDIF.
+  IF %head = 'GGG'.
+    PERFORM page(rsaqexce) USING 'G00' text-grl 083 %glframe 001.
+    SET LEFT SCROLL-BOUNDARY COLUMN 002.
+    PERFORM set_scroll_boundary(rsaqexce) USING 002.
+    IF %toto <> space. EXIT. ENDIF.
+  ELSE.
+    CASE %head.
+    ENDCASE.
+  ENDIF.
+
+ENDFORM.                    "%top-of-page
+
+
+*---------------------------------------------------------------------*
+*       FORM %NEWLINE                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %newline.
+
+  %uflag = space.
+  NEW-LINE.
+  WRITE: '|', 083 '|'.
+  POSITION 2.
+
+ENDFORM.                    "%newline
+
+*---------------------------------------------------------------------*
+*       FORM %SKIP                                                    *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+*  -->  COUNT                                                         *
+*---------------------------------------------------------------------*
+FORM %skip USING count.
+
+  IF sy-linno > 1.
+    %uflag = space.
+    DO count TIMES.
+      NEW-LINE.
+      FORMAT RESET.
+      WRITE: '|', 083 '|'.
+    ENDDO.
+  ENDIF.
+
+ENDFORM.                    "%skip
+
+*---------------------------------------------------------------------*
+*       FORM %ULINE                                                   *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %uline.
+
+  IF %uflag = space.
+    IF sy-linno > 1.
+      ULINE /1(083).
+    ENDIF.
+    %uflag = 'X'.
+  ENDIF.
+
+ENDFORM.                    "%uline
+
+*---------------------------------------------------------------------*
+*       FORM %HIDE                                                    *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %hide.
+
+  IF %batch <> space AND %diact = 'S'.
+    PERFORM hide(rsaqexce).
+  ELSE.
+    HIDE: %tab, %line, %cont.
+  ENDIF.
+
+ENDFORM.                    "%hide
+
+*---------------------------------------------------------------------*
+*       FORM %HIDE_COLOR                                              *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %hide_color.
+
+  IF %batch <> space AND %diact = 'S'.
+    PERFORM hide_color(rsaqexce).
+  ELSE.
+    HIDE: %fint, %fcol.
+  ENDIF.
+
+ENDFORM.                    "%hide_color
+
+*---------------------------------------------------------------------*
+*       FORM %RCALL                                                   *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+*  -->  NAME                                                          *
+*  -->  VALUE                                                         *
+*---------------------------------------------------------------------*
+FORM %rcall USING name value.
+
+  FIELD-SYMBOLS <field>.
+
+  ASSIGN (name) TO <field>.
+  READ CURRENT LINE FIELD VALUE <field> INTO value.
+  IF sy-subrc <> 0.
+    value = space.
+    EXIT.
+  ENDIF.
+  IF value = space AND %tab = 'G00' AND %ldesc-fcur NA 'FM'.
+    READ TABLE %g00 INDEX %line.
+    IF sy-subrc = 0.
+      ASSIGN COMPONENT %ldesc-fnameint OF STRUCTURE %g00
+                                       TO <field>.
+      IF sy-subrc = 0.
+        WRITE <field> TO value(%ldesc-folen).
+      ENDIF.
+    ENDIF.
+  ENDIF.
+
+ENDFORM.                    "%rcall
+
+*---------------------------------------------------------------------*
+*       FORM %SAVE_PAGE                                               *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %save_page.
+
+  IF %batch <> space AND %diact = 'S'.
+    PERFORM save_page(rsaqexce) TABLES %st_liste.
+  ENDIF.
+
+ENDFORM.                    "%save_page
+
+*---------------------------------------------------------------------*
+*       FORM %REPLACE_VAR                                             *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+*  -->  TEXT                                                          *
+*---------------------------------------------------------------------*
+FORM %replace_var USING text.
+
+  FIELD-SYMBOLS <var>.
+
+  ASSIGN text+1(*) TO <var>.
+
+ENDFORM.                    "%replace_var
+
+*---------------------------------------------------------------------*
+*       FORM %SAVE_LIST                                               *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %save_list.
+
+  DATA: %sflag,
+        qreport LIKE sy-repid.
+
+  IF %diact = 'S'. %sflag = 'X'. ENDIF.
+  qreport = sy-repid.
+  PERFORM save_list(rsaqexce) TABLES %st_liste
+                              USING qreport %sflag %listid.
+  IF %ql_id <> space.
+    %dlflag = 'X'.
+    %listsize = 0084.
+    PERFORM comp_selection_screen(rsaqexce).
+    EXPORT %st_liste %ptab %ldesc %gdesc %dlflag %listsize
+           %selections
+           %g00
+           TO DATABASE aqldb(aq) ID %ql_id.
+  ENDIF.
+
+ENDFORM.                    "%save_list
+
+*---------------------------------------------------------------------*
+*       FORM %REFRESH                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %refresh.
+
+  CASE %tab.
+    WHEN 'G00'.
+      IMPORT %g00 FROM DATABASE aqldb(aq) ID %ql_id.
+  ENDCASE.
+
+ENDFORM.                    "%refresh
+
+*---------------------------------------------------------------------*
+*       FORM %DOWNLOAD                                                *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+*  -->  CODE                                                          *
+*---------------------------------------------------------------------*
+FORM %download USING code.
+
+  DATA: qreport LIKE sy-repid.
+
+  PERFORM init_download(rsaqexce).
+  qreport = sy-repid.
+  CASE %tab.
+    WHEN 'G00'.
+      PERFORM download(rsaqexce)
+              TABLES %g00 USING code qreport text-grl.
+    WHEN OTHERS.
+      MESSAGE s860(aq).
+  ENDCASE.
+
+ENDFORM.                    "%download
+
+*---------------------------------------------------------------------*
+*       FORM %SET_DATA                                                *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+*  -->  L_LINES                                                       *
+*---------------------------------------------------------------------*
+FORM %set_data CHANGING l_lines TYPE i.
+
+  IMPORT ldata TO %g00 FROM MEMORY ID 'AQLISTDATA'.
+  DESCRIBE TABLE %g00 LINES l_lines.
+  FREE MEMORY ID 'AQLISTDATA'.
+
+ENDFORM.                    "%set_data
+
+*---------------------------------------------------------------------*
+*       FORM %GET_DATA                                                *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+*  -->  DATATAB                                                       *
+*  -->  FIRST                                                         *
+*  -->  LAST                                                          *
+*---------------------------------------------------------------------*
+FORM %get_data TABLES datatab STRUCTURE %g00
+               USING  first TYPE i
+                      last  TYPE i.
+
+  APPEND LINES OF %g00 FROM first TO last TO datatab.
+
+ENDFORM.                    "%get_data
+
+*---------------------------------------------------------------------*
+*       FORM %GET_REF_TO_TABLE                                        *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+*  -->  LID                                                           *
+*  -->  REF_TO_ITAB                                                   *
+*---------------------------------------------------------------------*
+FORM %get_ref_to_table USING lid         LIKE rsaqldesc-lid
+                             ref_to_itab TYPE REF TO data
+                             subrc       LIKE sy-subrc.
+
+  subrc = 0.
+  CASE lid.
+    WHEN 'G00'.
+      CREATE DATA ref_to_itab LIKE %g00[].
+    WHEN OTHERS.
+      subrc = 4.
+      MESSAGE s860(aq).
+  ENDCASE.
+
+ENDFORM.                    "%get_ref_to_table
+
+*---------------------------------------------------------------------*
+*       FORM %VIEW                                                    *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %view.
+
+  DATA: anz TYPE i,
+        prog LIKE sy-repid.
+
+  prog = sy-repid.
+  PERFORM init_download(rsaqexce).
+  CASE %tab.
+    WHEN 'G00'.
+      PERFORM generate_view_dynpro(rsaqexce)
+              USING prog text-grl.
+      DESCRIBE TABLE %g00 LINES anz.
+      tview100-lines = anz.
+      PERFORM init_view(rsaqexce) TABLES %g00 USING tview100.
+      CALL SCREEN 100.
+      PERFORM reset_view_dynpro(rsaqexce).
+    WHEN OTHERS.
+      MESSAGE s860(aq).
+  ENDCASE.
+
+ENDFORM.                    "%view
+*--------------------------------------------------------------
+* FORM GET_COUNTRY_INFO
+*--------------------------------------------------------------
+FORM syhr_get_country_info USING werks TYPE persa
+                           CHANGING molga TYPE molga
+                                    land1 TYPE land1.
+
+  TYPES: BEGIN OF t_s_country_info,
+           persa TYPE persa,
+           molga TYPE molga,
+           land1 TYPE land1,
+         END OF t_s_country_info.
+  TYPES: t_t_country_info
+             TYPE STANDARD TABLE OF t_s_country_info.
+
+  STATICS: country_info_buf TYPE t_t_country_info.
+
+  DATA: country_info_buf_wa TYPE t_s_country_info.
+
+
+  CLEAR molga.
+  CLEAR land1.
+
+  READ TABLE country_info_buf INTO country_info_buf_wa
+             WITH KEY persa = werks.
+  IF sy-subrc <> 0.
+    SELECT SINGLE molga land1 FROM t500p
+           INTO CORRESPONDING FIELDS OF country_info_buf_wa
+           WHERE persa = werks.
+    country_info_buf_wa-persa = werks.
+    APPEND country_info_buf_wa TO country_info_buf.
+  ENDIF.
+
+  molga = country_info_buf_wa-molga.
+  land1 = country_info_buf_wa-land1.
+
+ENDFORM.                    "syhr_get_country_info
+
+
+*--------------------------------------------------------------
+* FORM GET_CURRENCY_T500C
+*--------------------------------------------------------------
+FORM syhr_get_currency_t500c USING land1 TYPE land1
+                                   begda TYPE d
+                                   endda TYPE d
+                          CHANGING currency_t500c TYPE waers.
+
+  STATICS: t500c_itab TYPE STANDARD TABLE OF t500c.
+
+  DATA: t500c_itab_wa TYPE t500c.
+
+
+  CLEAR currency_t500c.
+
+  IF t500c_itab[] IS INITIAL.
+    SELECT * FROM t500c INTO TABLE t500c_itab.
+  ENDIF.
+
+  LOOP AT t500c_itab INTO t500c_itab_wa
+          WHERE land1 = land1
+            AND begda <= endda
+            AND endda >= begda.
+  ENDLOOP.
+  IF sy-subrc = 0.
+    currency_t500c = t500c_itab_wa-waers.
+  ENDIF.
+
+ENDFORM.                    "syhr_get_currency_t500c
+
+
+*--------------------------------------------------------------
+* FORM GET_CURRENCY_T001
+*--------------------------------------------------------------
+FORM syhr_get_currency_t001 USING bukrs TYPE bukrs
+                         CHANGING currency_t001 TYPE waers.
+
+
+  CLEAR currency_t001.
+
+  CALL FUNCTION 'HRCA_COMPANYCODE_GETDETAIL'
+    EXPORTING
+      companycode = bukrs
+*     LANGUAGE    = SY-LANGU
+    IMPORTING
+      currency    = currency_t001
+    EXCEPTIONS
+      OTHERS      = 0.
+
+ENDFORM.                    "syhr_get_currency_t001
+
+
+*--------------------------------------------------------------
+* calculate splits
+*--------------------------------------------------------------
+FORM syhr_calc_splits USING syhr_dominant_begdas
+                              TYPE syhr_t_t_date
+                            syhr_dominant_enddas
+                              TYPE syhr_t_t_date
+                      CHANGING syhr_splits TYPE syhr_t_t_split.
+
+  DATA: syhr_dates TYPE syhr_t_t_date,
+        syhr_date TYPE syhr_t_s_date,
+        syhr_first_date TYPE syhr_t_s_date,
+        syhr_lines_num TYPE i.
+
+
+  CLEAR syhr_splits[].
+
+  LOOP AT syhr_dominant_begdas INTO syhr_date.
+    SUBTRACT 1 FROM syhr_date.
+    APPEND syhr_date TO syhr_dates.
+  ENDLOOP.
+
+  LOOP AT syhr_dominant_enddas INTO syhr_date.
+    COLLECT syhr_date INTO syhr_dates.
+  ENDLOOP.
+
+  SORT syhr_dates.
+
+  READ TABLE syhr_dates INDEX 1 INTO syhr_first_date.
+  DELETE syhr_dates INDEX 1.
+  DESCRIBE TABLE syhr_dates LINES syhr_lines_num.
+  DO syhr_lines_num TIMES.
+    READ TABLE syhr_dates INTO syhr_date INDEX 1.
+    DELETE syhr_dates INDEX 1.
+    syhr_splits_wa-begda = syhr_first_date + 1.
+    syhr_splits_wa-endda = syhr_date.
+    APPEND syhr_splits_wa TO syhr_splits.
+    syhr_first_date = syhr_date.
+  ENDDO.
+
+ENDFORM.                    "syhr_calc_splits
+
+
+*--------------------------------------------------------------
+* FORM CONVERT_HRPAD_TO_P1000
+*--------------------------------------------------------------
+FORM syhr_convert_hrpad_to_p1000
+                  TABLES hrpad_tab "STRUCTURE hrpad_gen_que "IN
+                         p1000 STRUCTURE p1000             "OUT
+                  USING hrpad "TYPE hrpad_gen_que
+                  CHANGING p1000_wa TYPE p1000.
+
+  TYPES: BEGIN OF t_s_hrpad_prefix,
+           mandt LIKE hrpad_gen_que-mandt,
+           plvar LIKE hrpad_gen_que-plvar,
+           otype LIKE hrpad_gen_que-otype,
+           objid LIKE hrpad_gen_que-objid,
+           infty LIKE hrpad_gen_que-it0_infty,
+           subty LIKE hrpad_gen_que-it0_subty,
+           istat LIKE hrpad_gen_que-it0_istat,
+           priox LIKE hrpad_gen_que-it0_priox,
+           begda LIKE hrpad_gen_que-begda,
+           endda LIKE hrpad_gen_que-endda,
+           langu LIKE hrpad_gen_que-it0_langu,
+           seqnr LIKE hrpad_gen_que-it0_seqnr,
+           aedtm LIKE hrpad_gen_que-it0_aedtm,
+           uname LIKE hrpad_gen_que-it0_uname,
+           reasn LIKE hrpad_gen_que-it0_reasn,
+           histo LIKE hrpad_gen_que-it0_histo,
+           itxnr LIKE hrpad_gen_que-it0_itxnr,
+           short LIKE hrpad_gen_que-short,
+           stext LIKE hrpad_gen_que-stext,
+           gdate LIKE hrpad_gen_que-gdate,
+         END OF t_s_hrpad_prefix.
+
+  FIELD-SYMBOLS: <hrpad_prefix> TYPE t_s_hrpad_prefix.
+
+
+  CLEAR p1000.
+  CLEAR p1000[].
+
+* convert table
+  ASSIGN hrpad_tab TO <hrpad_prefix> CASTING.
+  LOOP AT hrpad_tab. "INTO <hrpad_prefix>
+    CLEAR p1000_wa.
+    MOVE-CORRESPONDING <hrpad_prefix> TO p1000_wa.
+    APPEND p1000_wa TO p1000.
+  ENDLOOP.
+
+* convert work area
+  ASSIGN hrpad TO <hrpad_prefix> CASTING.
+  CLEAR p1000_wa.
+  MOVE-CORRESPONDING <hrpad_prefix> TO p1000_wa.
+
+ENDFORM.                    "syhr_convert_hrpad_to_p1000
+
+
+*--------------------------------------------------------------
+* infty 0008 indirect evaluation
+*--------------------------------------------------------------
+FORM syhr_ind_eval_0008 TABLES p0008  "STRUCTURE p0008. "IN/OUT
+                        USING tclas TYPE tclas.
+
+  DATA: lines_num TYPE i,
+        split_num TYPE i,
+        lgart_num TYPE i,
+        ppbwla TYPE STANDARD TABLE OF pbwla,
+        ppbwla_wa TYPE pbwla,
+        ppbwla_index LIKE sy-tabix,
+        new_split TYPE flag_x,
+        p0008_wa TYPE p0008,
+        p0008_index LIKE sy-tabix,
+        ind_evaluation_necessary TYPE flag_x,
+        betrg TYPE p0008-bet01,
+        lgart TYPE p0008-lga01,
+        anzhl TYPE p0008-anz01,
+        zeinh TYPE p0008-ein01,
+        opken TYPE p0008-opk01,
+        indbw TYPE p0008-ind01.
+
+
+* process all entries of p0008
+  p0008_index = 0.
+  DESCRIBE TABLE p0008 LINES lines_num.
+  DO lines_num TIMES.
+    ADD 1 TO p0008_index.
+    READ TABLE p0008 INTO p0008_wa INDEX p0008_index.
+
+*   check wage types for ind evaluation and number
+    CLEAR ind_evaluation_necessary.
+    CLEAR lgart_num.
+    DO 20 TIMES VARYING indbw FROM p0008_wa-ind01
+                              NEXT p0008_wa-ind02
+                VARYING lgart FROM p0008_wa-lga01
+                              NEXT p0008_wa-lga02.
+      IF indbw = 'I'.
+        ind_evaluation_necessary = 'X'.
+      ENDIF.
+      IF lgart IS INITIAL.
+        EXIT.
+      ENDIF.
+      ADD 1 TO lgart_num.
+    ENDDO.
+
+*   if no indirect evaluation-> no futher procssing necessary
+    IF NOT ind_evaluation_necessary = 'X'.
+      CONTINUE. "nothing to do for this record
+    ENDIF.
+
+*   perform indirect evaluation
+    CALL FUNCTION 'RP_FILL_WAGE_TYPE_TABLE'
+      EXPORTING
+        pernr                        = p0008_wa-pernr
+        infty                        = '0008'
+        tclas                        = tclas
+        subty                        = p0008_wa-subty
+        begda                        = p0008_wa-begda
+        endda                        = p0008_wa-endda
+        dlspl                        = space  "no merge of splits
+      TABLES
+        pp0008                       = p0008
+        ppbwla                       = ppbwla
+      EXCEPTIONS
+        error_at_indirect_evaluation = 1
+        OTHERS                       = 2.
+    IF sy-subrc <> 0.
+*     show error message
+      MESSAGE ID 'RP' TYPE 'S' NUMBER sy-msgno
+                      WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4.
+      CONTINUE.
+    ENDIF.
+
+*   delete unnecessary splits (with no change of values)
+    PERFORM delete_ppbwla_splits TABLES ppbwla "IN/OUT
+                                 USING lgart_num.
+
+*   get number of splits (that still exist)
+    DESCRIBE TABLE ppbwla LINES lines_num.
+    split_num = lines_num / lgart_num.
+
+*   write values from ind evaluation back to infty record
+    ppbwla_index = 0.
+    DO split_num TIMES.
+      CLEAR new_split.
+      IF sy-index > 1.
+        new_split = 'X'.
+      ENDIF.
+      DO lgart_num TIMES VARYING betrg FROM p0008_wa-bet01
+                                       NEXT p0008_wa-bet02
+                         VARYING lgart FROM p0008_wa-lga01
+                                       NEXT p0008_wa-lga02
+                         VARYING anzhl FROM p0008_wa-anz01
+                                       NEXT p0008_wa-anz02
+                         VARYING zeinh FROM p0008_wa-ein01
+                                       NEXT p0008_wa-ein02
+                         VARYING opken FROM p0008_wa-opk01
+                                       NEXT p0008_wa-opk02
+                         VARYING indbw FROM p0008_wa-ind01
+                                       NEXT p0008_wa-ind02.
+
+        ADD 1 TO ppbwla_index.
+        READ TABLE ppbwla INTO ppbwla_wa
+                          INDEX ppbwla_index.
+        IF sy-subrc <> 0.
+*         impossible
+          EXIT.
+        ENDIF.
+
+        betrg = ppbwla_wa-betrg.
+        p0008_wa-waers = ppbwla_wa-waers.
+        lgart = ppbwla_wa-lgart.
+        anzhl = ppbwla_wa-anzhl.
+        zeinh = ppbwla_wa-zeinh.
+        opken = ppbwla_wa-opken.
+        indbw = ppbwla_wa-indbw.
+        p0008_wa-begda = ppbwla_wa-begda.
+        p0008_wa-endda = ppbwla_wa-endda.
+      ENDDO.
+      IF new_split = 'X'.
+        ADD 1 TO p0008_index.
+        INSERT p0008_wa INTO p0008 INDEX p0008_index.
+      ELSE.
+        MODIFY p0008 FROM p0008_wa INDEX p0008_index.
+      ENDIF.
+    ENDDO.
+
+  ENDDO.
+
+ENDFORM.                    "syhr_ind_eval_0008
+
+
+*--------------------------------------------------------------
+* infty 0052 indirect evaluation
+*--------------------------------------------------------------
+FORM syhr_ind_eval_0052 TABLES p0052  "STRUCTURE p0052. "IN/OUT
+                        USING tclas TYPE tclas.
+
+  DATA: lines_num TYPE i,
+        split_num TYPE i,
+        lgart_num TYPE i,
+        ppbwla TYPE STANDARD TABLE OF pbwla,
+        ppbwla_wa TYPE pbwla,
+        ppbwla_index LIKE sy-tabix,
+        new_split TYPE flag_x,
+        p0052_wa TYPE p0052,
+        p0052_index LIKE sy-tabix,
+        ind_evaluation_necessary TYPE flag_x,
+        betrg TYPE p0052-bet01,
+        lgart TYPE p0052-lga01,
+        anzhl TYPE p0052-anz01,
+        zeinh TYPE p0052-ein01,
+        opken TYPE p0052-opk01,
+        indbw TYPE p0052-ind01.
+
+
+* process all entries of p0052
+  p0052_index = 0.
+  DESCRIBE TABLE p0052 LINES lines_num.
+  DO lines_num TIMES.
+    ADD 1 TO p0052_index.
+    READ TABLE p0052 INTO p0052_wa INDEX p0052_index.
+
+*   check wage types for ind evaluation and number
+    CLEAR ind_evaluation_necessary.
+    CLEAR lgart_num.
+    DO 20 TIMES VARYING indbw FROM p0052_wa-ind01
+                              NEXT p0052_wa-ind02
+                VARYING lgart FROM p0052_wa-lga01
+                              NEXT p0052_wa-lga02.
+      IF indbw = 'I'.
+        ind_evaluation_necessary = 'X'.
+      ENDIF.
+      IF lgart IS INITIAL.
+        EXIT.
+      ENDIF.
+      ADD 1 TO lgart_num.
+    ENDDO.
+
+*   if no indirect evaluation-> no futher procssing necessary
+    IF NOT ind_evaluation_necessary = 'X'.
+      CONTINUE. "nothing to do for this record
+    ENDIF.
+
+*   perform indirect evaluation
+    CALL FUNCTION 'RP_FILL_WAGE_TYPE_TABLE'
+      EXPORTING
+        pernr                        = p0052_wa-pernr
+        infty                        = '0052'
+        tclas                        = tclas
+        subty                        = p0052_wa-subty
+        begda                        = p0052_wa-begda
+        endda                        = p0052_wa-endda
+        dlspl                        = space  "no merge of splits
+      TABLES
+        pp0052                       = p0052
+        ppbwla                       = ppbwla
+      EXCEPTIONS
+        error_at_indirect_evaluation = 1
+        OTHERS                       = 2.
+    IF sy-subrc <> 0.
+*     show error message
+      MESSAGE ID 'RP' TYPE 'S' NUMBER sy-msgno
+                      WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4.
+      CONTINUE.
+    ENDIF.
+
+*   delete unnecessary splits (with no change of values)
+    PERFORM delete_ppbwla_splits TABLES ppbwla "IN/OUT
+                                 USING lgart_num.
+
+*   get number of splits (that still exist)
+    DESCRIBE TABLE ppbwla LINES lines_num.
+    split_num = lines_num / lgart_num.
+
+*   write values from ind evaluation back to infty record
+    ppbwla_index = 0.
+    DO split_num TIMES.
+      CLEAR new_split.
+      IF sy-index > 1.
+        new_split = 'X'.
+      ENDIF.
+      DO lgart_num TIMES VARYING betrg FROM p0052_wa-bet01
+                                       NEXT p0052_wa-bet02
+                         VARYING lgart FROM p0052_wa-lga01
+                                       NEXT p0052_wa-lga02
+                         VARYING anzhl FROM p0052_wa-anz01
+                                       NEXT p0052_wa-anz02
+                         VARYING zeinh FROM p0052_wa-ein01
+                                       NEXT p0052_wa-ein02
+                         VARYING opken FROM p0052_wa-opk01
+                                       NEXT p0052_wa-opk02
+                         VARYING indbw FROM p0052_wa-ind01
+                                       NEXT p0052_wa-ind02.
+
+        ADD 1 TO ppbwla_index.
+        READ TABLE ppbwla INTO ppbwla_wa
+                          INDEX ppbwla_index.
+        IF sy-subrc <> 0.
+*         impossible
+          EXIT.
+        ENDIF.
+
+        betrg = ppbwla_wa-betrg.
+        p0052_wa-waers = ppbwla_wa-waers.
+        lgart = ppbwla_wa-lgart.
+        anzhl = ppbwla_wa-anzhl.
+        zeinh = ppbwla_wa-zeinh.
+        opken = ppbwla_wa-opken.
+        indbw = ppbwla_wa-indbw.
+        p0052_wa-begda = ppbwla_wa-begda.
+        p0052_wa-endda = ppbwla_wa-endda.
+      ENDDO.
+      IF new_split = 'X'.
+        ADD 1 TO p0052_index.
+        INSERT p0052_wa INTO p0052 INDEX p0052_index.
+      ELSE.
+        MODIFY p0052 FROM p0052_wa INDEX p0052_index.
+      ENDIF.
+    ENDDO.
+
+  ENDDO.
+
+ENDFORM.                    "syhr_ind_eval_0052
+
+
+*--------------------------------------------------------------
+* infty 0014 indirect evaluation
+*--------------------------------------------------------------
+FORM syhr_ind_eval_0014 TABLES p0014  "STRUCTURE p0014. "IN/OUT
+                        USING tclas TYPE tclas.
+
+  DATA: lines_num TYPE i,
+        ppbwla TYPE STANDARD TABLE OF pbwla,
+        ppbwla_wa TYPE pbwla,
+        p0014_wa TYPE p0014,
+        p0014_index LIKE sy-tabix.
+
+
+  p0014_index = 0.
+  DESCRIBE TABLE p0014 LINES lines_num.
+  DO lines_num TIMES.
+    ADD 1 TO p0014_index.
+    READ TABLE p0014 INTO p0014_wa INDEX p0014_index.
+
+*   check, if wage type has indirect evaluation
+    IF NOT p0014_wa-indbw = 'I'.
+      CONTINUE. "nothing to do for this record
+    ENDIF.
+
+*   indirect evaluation needed
+    CALL FUNCTION 'RP_FILL_WAGE_TYPE_TABLE'
+      EXPORTING
+        pernr                        = p0014_wa-pernr
+        infty                        = '0014'
+        tclas                        = tclas
+        subty                        = p0014_wa-subty
+        begda                        = p0014_wa-begda
+        endda                        = p0014_wa-endda
+        dlspl                        = space  "no merge of splits
+      TABLES
+        pp0014                       = p0014
+        ppbwla                       = ppbwla
+      EXCEPTIONS
+        error_at_indirect_evaluation = 1
+        OTHERS                       = 2.
+
+    IF sy-subrc <> 0.
+      MESSAGE ID 'RP' TYPE 'S' NUMBER sy-msgno
+                      WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4.
+      CONTINUE.
+    ENDIF.
+
+*   delete unnecessary splits (with no change of values)
+    PERFORM delete_ppbwla_splits TABLES ppbwla "IN/OUT
+                                 USING 1. "lgart_num
+
+
+    LOOP AT ppbwla INTO ppbwla_wa.
+      p0014_wa-begda = ppbwla_wa-begda.
+      p0014_wa-endda = ppbwla_wa-endda.
+      p0014_wa-betrg = ppbwla_wa-betrg.
+      p0014_wa-waers = ppbwla_wa-waers.
+      p0014_wa-lgart = ppbwla_wa-lgart.
+      p0014_wa-anzhl = ppbwla_wa-anzhl.
+      p0014_wa-zeinh = ppbwla_wa-zeinh.
+      p0014_wa-opken = ppbwla_wa-opken.
+      p0014_wa-indbw = ppbwla_wa-indbw.
+
+      IF sy-tabix = 1.
+        MODIFY p0014 FROM p0014_wa INDEX p0014_index.
+      ELSE.
+        ADD 1 TO p0014_index.
+        INSERT p0014_wa INTO p0014 INDEX p0014_index.
+      ENDIF.
+    ENDLOOP.
+
+  ENDDO.
+
+ENDFORM.                    "syhr_ind_eval_0014
+
+
+*--------------------------------------------------------------
+* infty 0015 indirect evaluation
+*--------------------------------------------------------------
+FORM syhr_ind_eval_0015 TABLES p0015  "STRUCTURE p0015. "IN/OUT
+                        USING tclas TYPE tclas.
+
+  DATA: lines_num TYPE i,
+        ppbwla TYPE STANDARD TABLE OF pbwla,
+        ppbwla_wa TYPE pbwla,
+        p0015_wa TYPE p0015,
+        p0015_index LIKE sy-tabix.
+
+
+  p0015_index = 0.
+  DESCRIBE TABLE p0015 LINES lines_num.
+  DO lines_num TIMES.
+    ADD 1 TO p0015_index.
+    READ TABLE p0015 INTO p0015_wa INDEX p0015_index.
+
+*   check, if wage type has indirect evaluation
+    IF NOT p0015_wa-indbw = 'I'.
+      CONTINUE. "nothing to do for this record
+    ENDIF.
+
+*   indirect evaluation needed
+    CALL FUNCTION 'RP_FILL_WAGE_TYPE_TABLE'
+      EXPORTING
+        pernr                        = p0015_wa-pernr
+        infty                        = '0015'
+        tclas                        = tclas
+        subty                        = p0015_wa-subty
+        begda                        = p0015_wa-begda
+        endda                        = p0015_wa-endda
+        dlspl                        = space  "no merge of splits
+      TABLES
+        pp0015                       = p0015
+        ppbwla                       = ppbwla
+      EXCEPTIONS
+        error_at_indirect_evaluation = 1
+        OTHERS                       = 2.
+
+    IF sy-subrc <> 0.
+      MESSAGE ID 'RP' TYPE 'S' NUMBER sy-msgno
+                      WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4.
+      CONTINUE.
+    ENDIF.
+
+*   delete unnecessary splits (with no change of values)
+    PERFORM delete_ppbwla_splits TABLES ppbwla "IN/OUT
+                                 USING 1. "lgart_num
+
+
+    LOOP AT ppbwla INTO ppbwla_wa.
+      p0015_wa-begda = ppbwla_wa-begda.
+      p0015_wa-endda = ppbwla_wa-endda.
+      p0015_wa-betrg = ppbwla_wa-betrg.
+      p0015_wa-waers = ppbwla_wa-waers.
+      p0015_wa-lgart = ppbwla_wa-lgart.
+      p0015_wa-anzhl = ppbwla_wa-anzhl.
+      p0015_wa-zeinh = ppbwla_wa-zeinh.
+      p0015_wa-opken = ppbwla_wa-opken.
+      p0015_wa-indbw = ppbwla_wa-indbw.
+
+      IF sy-tabix = 1.
+        MODIFY p0015 FROM p0015_wa INDEX p0015_index.
+      ELSE.
+        ADD 1 TO p0015_index.
+        INSERT p0015_wa INTO p0015 INDEX p0015_index.
+      ENDIF.
+    ENDLOOP.
+
+  ENDDO.
+
+ENDFORM.                    "syhr_ind_eval_0015
+
+
+*--------------------------------------------------------------
+* delete unnecessary splits (with no change of values)
+*--------------------------------------------------------------
+FORM delete_ppbwla_splits TABLES ppbwla STRUCTURE pbwla  "IN/OUT
+                          USING lgart_num TYPE i.
+
+  DATA: lines_num TYPE i,
+        split_num TYPE i,
+        ppbwla_wa TYPE pbwla,
+        first_index LIKE sy-tabix,
+        last_index LIKE sy-tabix,
+        split_necessary TYPE flag_x,
+        next_split_index TYPE i,
+        begda TYPE d.
+
+  FIELD-SYMBOLS: <ppbwla_wa> TYPE pbwla.
+
+
+  DESCRIBE TABLE ppbwla LINES lines_num.
+  split_num = lines_num DIV lgart_num. "nr of splits
+
+  first_index = 1.
+
+* process all splits
+  WHILE split_num > 1.
+    SUBTRACT 1 FROM split_num.
+
+*   set index for values to be checked
+    last_index = first_index + lgart_num - 1.
+    next_split_index = last_index + 1.
+
+*   check, if split is necessary at all
+    CLEAR split_necessary.
+    LOOP AT ppbwla ASSIGNING <ppbwla_wa>
+                   FROM first_index TO last_index.
+      begda = <ppbwla_wa>-begda.
+      READ TABLE ppbwla INTO ppbwla_wa
+                        INDEX next_split_index.
+      IF ( <ppbwla_wa>-betrg <> ppbwla_wa-betrg ) OR
+         ( <ppbwla_wa>-waers <> ppbwla_wa-waers ) OR
+         ( <ppbwla_wa>-lgart <> ppbwla_wa-lgart ) OR
+         ( <ppbwla_wa>-anzhl <> ppbwla_wa-anzhl ) OR
+         ( <ppbwla_wa>-zeinh <> ppbwla_wa-zeinh ) OR
+         ( <ppbwla_wa>-opken <> ppbwla_wa-opken ) OR
+         ( <ppbwla_wa>-indbw <> ppbwla_wa-indbw ).
+*       split is necessary
+        split_necessary = 'X'.
+        EXIT.
+      ENDIF.
+      ADD 1 TO next_split_index.
+    ENDLOOP.
+    IF split_necessary = 'X'.
+*     continue with next split
+      first_index = last_index + 1.
+    ELSE.
+*     delete split (not necessary)
+      DELETE ppbwla FROM first_index TO last_index.
+*     extend next split
+      LOOP AT ppbwla ASSIGNING <ppbwla_wa>
+                     FROM first_index TO last_index.
+        <ppbwla_wa>-begda = begda.
+      ENDLOOP.
+
+    ENDIF.
+
+  ENDWHILE.
+
+ENDFORM.                    "delete_ppbwla_splits
+
+
+
+* **************************************************************
+* HR-LOG:
+*
+* *** messages *************************************************
+* ... no messages
+*
+* *** common parameters ****************************************
+* ... no common parameters
+*
+* *** segment parameters ***************************************
+* ... no segment parameters
+* **************************************************************
+
+
+FORM %clear02.
+
+  CLEAR %g00-text_p0000_massn.
+  CLEAR %g00-p0000-massg.
+  CLEAR %g00-text_p0000_massg.
+  CLEAR %g00-p0000-begda.
+  PERFORM %clear03.
+
+ENDFORM.                                                    "%clear02
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR03                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear03.
+
+  CLEAR %g00-p0000-endda.
+  CLEAR %g00-p0001-bukrs.
+  PERFORM %clear04.
+
+ENDFORM.                                                    "%clear03
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR04                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear04.
+
+  CLEAR %g00-text_p0001_bukrs.
+  CLEAR %g00-p0001-werks.
+  CLEAR %g00-text_p0001_werks.
+  CLEAR %g00-p0001-btrtl.
+  PERFORM %clear05.
+
+ENDFORM.                                                    "%clear04
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR05                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear05.
+
+  CLEAR %g00-text_p0001_btrtl.
+  CLEAR %g00-p0001-persg.
+  CLEAR %g00-text_p0001_persg.
+  CLEAR %g00-p0001-persk.
+  CLEAR %g00-text_p0001_persk.
+  CLEAR %g00-p0000-stat2.
+  PERFORM %clear06.
+
+ENDFORM.                                                    "%clear05
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR06                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear06.
+
+  CLEAR %g00-text_p0000_stat2.
+  PERFORM %clear07.
+
+ENDFORM.                                                    "%clear06
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR07                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear07.
+
+  CLEAR %g00-p0001-vdsk1.
+  PERFORM %clear08.
+
+ENDFORM.                                                    "%clear07
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR08                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear08.
+
+  CLEAR %g00-text_p0001_vdsk1.
+  CLEAR %g00-p0001-gsber.
+  CLEAR %g00-text_p0001_gsber.
+  CLEAR %g00-p0001-abkrs.
+  PERFORM %clear09.
+
+ENDFORM.                                                    "%clear08
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR09                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear09.
+
+  CLEAR %g00-text_p0001_abkrs.
+  CLEAR %g00-p0001-ansvh.
+  CLEAR %g00-text_p0001_ansvh.
+  CLEAR %g00-p0001-orgeh.
+  PERFORM %clear10.
+
+ENDFORM.                                                    "%clear09
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR10                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear10.
+
+  CLEAR %g00-text_p0001_orgeh.
+  CLEAR %g00-p0001-plans.
+  PERFORM %clear11.
+
+ENDFORM.                                                    "%clear10
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR11                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear11.
+
+  CLEAR %g00-text_p0001_plans.
+  CLEAR %g00-p0001-zzayv.
+  CLEAR %g00-zzayv_text.
+  CLEAR %g00-candi.
+  PERFORM %clear12.
+
+ENDFORM.                                                    "%clear11
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR12                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear12.
+
+  CLEAR %g00-fching.
+  CLEAR %g00-fin_contra.
+  CLEAR %g00-p0000-aedtm.
+  CLEAR %g00-p0000-uname.
+  PERFORM %clear13.
+
+ENDFORM.                                                    "%clear12
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR13                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear13.
+
+  CLEAR %g00-banco.
+  CLEAR %g00-nombank.
+  PERFORM %clear14.
+
+ENDFORM.                                                    "%clear13
+
+
+*---------------------------------------------------------------------*
+*       FORM %CLEAR14                                                 *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %clear14.
+
+  CLEAR %g00-bankn.
+
+ENDFORM.                                                    "%clear14
+
+
+*---------------------------------------------------------------------*
+*       FORM %OUTPUT_GL                                               *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+FORM %output_gl.
+
+  IF %max_prlist <> 0.
+    READ TABLE %prlist WITH KEY tab = 'GGG'.
+    IF sy-subrc <> 0.
+      EXIT.
+    ENDIF.
+  ENDIF.
+  SET MARGIN 00.
+  PERFORM complete_page(rsaqexce).
+  %nochange = space.
+  NEW-PAGE.
+  %glline   = 0.
+  %tab      = 'G00'.
+  %line     = 0.
+  %cont     = '0'.
+  %fint     = space.
+  %fcol     = '0'.
+  %head     = 'GGG'.
+  %cline    = 0.
+  %outflag  = space.
+  %outcomp  = space.
+  %outtotal = space.
+  %rflag    = 'AA'.
+  IF %diact <> space AND %diact NA 'SWE'. WRITE space. ENDIF.
+  FORMAT RESET.
+  LOOP.
+    %data_selected = 'X'.
+    AT %fg01.
+      %znr = '01'.
+      %zgr = '01'.
+      %cline = %cline + 1.
+      PERFORM %clear02.
+      %g00-p0000-pernr = p0000-pernr.
+      %g00-p0185-icnum = p0185-icnum.
+      %g00-p0001-ename = p0001-ename.
+      %g00-p0000-massn = p0000-massn.
+      IF %first <> space. APPEND %g00. ENDIF.
+      %glline = %glline + 1.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag = 'AA'.
+        PERFORM reserve(rsaqexce) USING 014.
+      ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(008) p0000-pernr.
+        %line = %glline.
+        PERFORM %hide.
+        %line = 0.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 011(012) p0185-icnum.
+        WRITE 024(040) p0001-ename.
+        WRITE 065(002) p0000-massn.
+      ENDIF.
+    ENDAT.
+    AT %fg02.
+      %znr = '02'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear03.
+      %g00-text_p0000_massn = text_p0000_massn.
+      %g00-p0000-massg = p0000-massg.
+      %g00-text_p0000_massg = text_p0000_massg.
+      %g00-p0000-begda = p0000-begda.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(030) text_p0000_massn.
+        %line = %glline.  %cont = '1'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 033(002) p0000-massg.
+        WRITE 036(030) text_p0000_massg.
+        WRITE 067(010) p0000-begda.
+      ENDIF.
+    ENDAT.
+    AT %fg03.
+      %znr = '03'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear04.
+      %g00-p0000-endda = p0000-endda.
+      %g00-p0001-bukrs = p0001-bukrs.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(010) p0000-endda.
+        %line = %glline.  %cont = '2'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 013(004) p0001-bukrs.
+      ENDIF.
+    ENDAT.
+    AT %fg04.
+      %znr = '04'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear05.
+      %g00-text_p0001_bukrs = text_p0001_bukrs.
+      %g00-p0001-werks = p0001-werks.
+      %g00-text_p0001_werks = text_p0001_werks.
+      %g00-p0001-btrtl = p0001-btrtl.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(025) text_p0001_bukrs.
+        %line = %glline.  %cont = '3'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 028(004) p0001-werks.
+        WRITE 033(030) text_p0001_werks.
+        WRITE 064(004) p0001-btrtl.
+      ENDIF.
+    ENDAT.
+    AT %fg05.
+      %znr = '05'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear06.
+      %g00-text_p0001_btrtl = text_p0001_btrtl.
+      %g00-p0001-persg = p0001-persg.
+      %g00-text_p0001_persg = text_p0001_persg.
+      %g00-p0001-persk = p0001-persk.
+      %g00-text_p0001_persk = text_p0001_persk.
+      %g00-p0000-stat2 = p0000-stat2.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(015) text_p0001_btrtl.
+        %line = %glline.  %cont = '4'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 018(001) p0001-persg.
+        WRITE 020(020) text_p0001_persg.
+        WRITE 041(002) p0001-persk.
+        WRITE 044(020) text_p0001_persk.
+        WRITE 065(008) p0000-stat2.
+      ENDIF.
+    ENDAT.
+    AT %fg06.
+      %znr = '06'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear07.
+      %g00-text_p0000_stat2 = text_p0000_stat2.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(040) text_p0000_stat2.
+        %line = %glline.  %cont = '5'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+      ENDIF.
+    ENDAT.
+    AT %fg07.
+      %znr = '07'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear08.
+      %g00-p0001-vdsk1 = p0001-vdsk1.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(014) p0001-vdsk1.
+        %line = %glline.  %cont = '6'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+      ENDIF.
+    ENDAT.
+    AT %fg08.
+      %znr = '08'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear09.
+      %g00-text_p0001_vdsk1 = text_p0001_vdsk1.
+      %g00-p0001-gsber = p0001-gsber.
+      %g00-text_p0001_gsber = text_p0001_gsber.
+      %g00-p0001-abkrs = p0001-abkrs.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(040) text_p0001_vdsk1.
+        %line = %glline.  %cont = '7'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 043(004) p0001-gsber.
+        WRITE 048(030) text_p0001_gsber.
+        WRITE 079(002) p0001-abkrs.
+      ENDIF.
+    ENDAT.
+    AT %fg09.
+      %znr = '09'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear10.
+      %g00-text_p0001_abkrs = text_p0001_abkrs.
+      %g00-p0001-ansvh = p0001-ansvh.
+      %g00-text_p0001_ansvh = text_p0001_ansvh.
+      %g00-p0001-orgeh = p0001-orgeh.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(020) text_p0001_abkrs.
+        %line = %glline.  %cont = '8'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 023(002) p0001-ansvh.
+        WRITE 026(015) text_p0001_ansvh.
+        WRITE 042(008) p0001-orgeh.
+      ENDIF.
+    ENDAT.
+    AT %fg10.
+      %znr = '10'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear11.
+      %g00-text_p0001_orgeh = text_p0001_orgeh.
+      %g00-p0001-plans = p0001-plans.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(040) text_p0001_orgeh.
+        %line = %glline.  %cont = '9'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 043(008) p0001-plans.
+      ENDIF.
+    ENDAT.
+    AT %fg11.
+      %znr = '11'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear12.
+      %g00-text_p0001_plans = text_p0001_plans.
+      %g00-p0001-zzayv = p0001-zzayv.
+
+      "AJUSTE CGOMEZ 09/04/2014 INICIO
+      SELECT SINGLE texto INTO zzayv_text FROM zpa0002_t WHERE zzayv = p0001-zzayv.
+      %g00-zzayv_text = zzayv_text.
+      "AJUSTE CGOMEZ 09/04/2014 FIN
+
+      %g00-candi = candi.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(040) text_p0001_plans.
+        %line = %glline.
+        PERFORM %hide.
+        %line = 0.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 043(003) p0001-zzayv.
+        WRITE 047(015) zzayv_text.
+        WRITE 063(015) candi.
+      ENDIF.
+    ENDAT.
+    AT %fg12.
+      %znr = '12'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear13.
+      %g00-fching = fching.
+      %g00-fin_contra = fin_contra.
+      %g00-p0000-aedtm = p0000-aedtm.
+      %g00-p0000-uname = p0000-uname.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(010) fching.
+        %line = %glline.  %cont = '1'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 015(014) fin_contra.
+        WRITE 030(010) p0000-aedtm.
+        WRITE 042(012) p0000-uname.
+      ENDIF.
+    ENDAT.
+    AT %fg13.
+      %znr = '13'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      PERFORM %clear14.
+      %g00-banco = banco.
+      %g00-nombank = nombank.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(015) banco.
+        %line = %glline.  %cont = '2'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+        WRITE 018(060) nombank.
+      ENDIF.
+    ENDAT.
+    AT %fg14.
+      %znr = '14'.
+      %zgr = '01'.
+      IF %znr > %lznr.
+        READ TABLE %g00 INDEX %glline.
+      ENDIF.
+      %g00-bankn = bankn.
+      IF %znr > %lznr.
+        IF %first <> space. MODIFY %g00 INDEX %glline. ENDIF.
+      ELSE.
+        IF %first <> space. APPEND %g00. ENDIF.
+        %glline = %glline + 1.
+      ENDIF.
+      %lznr = %znr.
+      IF %diact <> space AND %diact NA 'SWE'. CONTINUE. ENDIF.
+      PERFORM check(rsaqexce) USING ' '.
+      IF %rflag = 'E'. EXIT. ENDIF.
+      IF %rflag(1) = 'A'.
+        FORMAT RESET.
+        %fint = 'F'. %fcol = '0'.
+        FORMAT COLOR 2. %fcol = '2'.
+        PERFORM %newline.
+        WRITE 002(018) bankn.
+        %line = %glline.  %cont = '3'.
+        PERFORM %hide.
+        %line = 0.  %cont = '0'.
+        IF %rflag = 'AA'. HIDE %cline. ENDIF.
+        HIDE %zgr.
+        PERFORM %hide_color.
+      ENDIF.
+    ENDAT.
+  ENDLOOP.
+  %rflag = 'AA'.
+  PERFORM %uline.
+  CLEAR: %cline, %zgr.
+
+ENDFORM.                    "%output_gl
+
+
+
+*---------------------------------------------------------------------*
+*       MODULE %INIT_VIEW OUTPUT                                      *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+MODULE %init_view OUTPUT.
+
+  CASE %tab.
+    WHEN 'G00'.
+      PERFORM init_pbo(rsaqexce) TABLES %g00 USING tview100 'X'.
+    WHEN OTHERS.
+      MESSAGE s860(aq).
+  ENDCASE.
+
+ENDMODULE.                    "%init_view OUTPUT
+
+*---------------------------------------------------------------------*
+*       MODULE %PBO_VIEW OUTPUT                                       *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+MODULE %pbo_view OUTPUT.
+
+  CASE %tab.
+    WHEN 'G00'.
+      PERFORM loop_pbo(rsaqexce) TABLES %g00 USING %%g00 tview100.
+  ENDCASE.
+
+ENDMODULE.                    "%pbo_view OUTPUT
+
+*---------------------------------------------------------------------*
+*       MODULE %PAI_VIEW INPUT                                        *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+MODULE %pai_view INPUT.
+
+  CASE %tab.
+    WHEN 'G00'.
+      PERFORM loop_pai(rsaqexce) TABLES %g00 USING %%g00 tview100.
+  ENDCASE.
+
+ENDMODULE.                    "%pai_view INPUT
+
+*---------------------------------------------------------------------*
+*       MODULE %OKCODE_VIEW INPUT                                     *
+*---------------------------------------------------------------------*
+*       ........                                                      *
+*---------------------------------------------------------------------*
+MODULE %okcode_view INPUT.
+
+  CASE %tab.
+    WHEN 'G00'.
+      PERFORM okcode(rsaqexce) TABLES %g00 USING tview100.
+  ENDCASE.
+
+ENDMODULE.                    "%okcode_view INPUT
